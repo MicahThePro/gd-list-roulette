@@ -77,10 +77,14 @@ const CORS_HEADERS = {
   // invisible server-side: no route ran, no error was logged, and the console
   // said only "Failed to load resource".
   'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-  'access-control-allow-headers': 'Content-Type, Authorization, X-Admin-Passcode',
+  // Cache-Control / Pragma: fetch({ cache: 'no-store' }) may preflight with these.
+  // If they are missing here, the browser blocks the GET even though a plain
+  // navigation to the same URL succeeds (no CORS).
+  'access-control-allow-headers':
+    'Content-Type, Authorization, X-Admin-Passcode, Cache-Control, Pragma',
   // A browser is only allowed to read a response with a custom header on it if
   // the response opts in, so the leaderboard needs this to be readable at all.
-  'access-control-expose-headers': 'Content-Type',
+  'access-control-expose-headers': 'Content-Type, x-dlr-route',
   'access-control-max-age': '86400',
 }
 
@@ -400,6 +404,10 @@ const proxyGslLevels = async (requestUrl) => {
       // GSL outage must not stick in the browser as a lasting error response.
       'cache-control': response.ok ? GSL_CACHE_CONTROL : 'no-store',
       ...CORS_WITH_PROTOCOL,
+      // Temporary diagnostic: proves the browser hit this Worker route (not a
+      // DNS/filter interstitial or a Pages 404 HTML document).
+      'x-dlr-route': 'gsl-levels',
+      'access-control-expose-headers': 'Content-Type, x-dlr-route',
     },
   })
 }
@@ -425,6 +433,20 @@ export default {
 
     const url = new URL(request.url)
     const key = url.pathname.replace(/^\/+/, '').replace(/\.json$/, '')
+
+    // Public list alias under /api/* so the production client can leave the
+    // older /gsl/levels URL behind (sticky misses / odd network filters) without
+    // going through the version gate — same rule as the other list proxies.
+    if (key === 'api/gsl/levels' || key === 'gsl/levels') {
+      try {
+        return await proxyGslLevels(url)
+      } catch (error) {
+        return json(
+          { error: error?.message ?? 'Failed to reach the Global Shitty List' },
+          { status: 502 },
+        )
+      }
+    }
 
     if (key === 'api' || key.startsWith('api/')) {
       /* The version gate, before anything else touches the database.
@@ -628,17 +650,6 @@ export default {
       }
     }
 
-    if (key === 'gsl/levels') {
-      try {
-        return await proxyGslLevels(url)
-      } catch (error) {
-        return json(
-          { error: error?.message ?? 'Failed to reach the Global Shitty List' },
-          { status: 502 },
-        )
-      }
-    }
-
     if (key === 'impossible-level-rate') {
       const id = url.searchParams.get('id')
       if (!/^\d+$/.test(id ?? '')) {
@@ -659,9 +670,15 @@ export default {
       return json(
         {
           error: 'Unknown list',
-          available: [...Object.keys(ROUTES), 'gsl/levels', 'challenge-list-detail', 'impossible-level-rate'],
+          available: [
+            ...Object.keys(ROUTES),
+            'gsl/levels',
+            'api/gsl/levels',
+            'challenge-list-detail',
+            'impossible-level-rate',
+          ],
         },
-        { status: 404, headers: { 'cache-control': 'no-store' } },
+        { status: 404, headers: { 'cache-control': 'no-store', 'x-dlr-route': 'unknown-list' } },
       )
     }
 

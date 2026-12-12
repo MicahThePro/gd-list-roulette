@@ -23,8 +23,10 @@ const LIST_WORKER_URL = 'https://demon-roulette-list-proxy.micah-nordlund.worker
 // Production goes through the Worker for the same reason as Challenge List /
 // Impossible Levels: the Pages origin must not depend on third-party CORS.
 // Locally Vite proxies /api/gsl to globalshittylist.com (see vite.config.js).
+// Production uses /api/gsl/levels (not /gsl/levels) so a sticky miss or filter
+// on the older path cannot keep failing after the Worker route is live.
 const GSL_URL = import.meta.env.PROD
-  ? `${LIST_WORKER_URL}/gsl/levels`
+  ? `${LIST_WORKER_URL}/api/gsl/levels`
   : '/api/gsl/levels'
 const CHALLENGE_LIST_URLS = [
   `${LIST_WORKER_URL}/challenge-list`,
@@ -484,11 +486,12 @@ export const mapGslLevelToLevel = (level) => {
   }
 }
 const fetchGslPage = async (offset, fetcher, limit = GSL_PAGE_SIZE) => {
-  // `_v=2` changes the browser cache key so a sticky pre-deploy 404 on the old
-  // URL cannot be reused. `cache: 'no-store'` also stops fetch() from serving
-  // that miss after a normal page reload (hard-refresh does not clear it).
-  const url = `${GSL_URL}?list=${GSL_LIST_TYPE}&limit=${limit}&offset=${offset}&_v=2`
-  const response = await fetcher(url, { cache: 'no-store' })
+  // New path + `_v=3` so this cannot reuse a cross-origin cached 404 for the
+  // older `/gsl/levels?...` URL. Clearing site data on gd-list-roulette.xyz
+  // does not clear the HTTP cache for workers.dev — navigation can look fine
+  // while fetch() still replays that miss. Match challenge-list: plain fetch.
+  const url = `${GSL_URL}?list=${GSL_LIST_TYPE}&limit=${limit}&offset=${offset}&_v=3`
+  const response = await fetcher(url)
   if (!response?.ok) {
     throw new Error(censorText(`Failed to load the ${LIST_SOURCES.GSL}.`))
   }
