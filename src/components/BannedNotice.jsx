@@ -46,25 +46,14 @@ export function BannedNotice() {
   return (
     <div
       role="alert"
-      style={{
-        position: 'fixed',
-        inset: '0',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2rem',
-        background: '#0b0b12',
-        color: '#f3f4f6',
-        fontFamily: 'system-ui, sans-serif',
-      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-canvas p-8 font-sans text-ink"
     >
-      <div style={{ maxWidth: '34rem', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '1.35rem', margin: '0 0 1rem' }}>{t('banned.title')}</h1>
-        <p style={{ lineHeight: 1.6, margin: '0 0 1rem', color: '#d1d5db' }}>
+      <div className="max-w-xl text-center">
+        <h1 className="mb-4 text-[1.35rem] font-semibold text-ink">{t('banned.title')}</h1>
+        <p className="mb-4 leading-relaxed text-ink-soft">
           {t('banned.body')}
         </p>
-        <p style={{ lineHeight: 1.6, margin: '0 0 1rem', color: '#9ca3af', fontSize: '0.9rem' }}>
+        <p className="mb-4 text-sm leading-relaxed text-ink-mute">
           {t('banned.note')}
         </p>
       </div>

@@ -1,4 +1,5 @@
 import { pointercratePartsLabel } from '../services/pointercrateParts.js'
+import { classes } from '../ui.js'
 
 /**
  * Which Pointercrate lists a run was played from.
@@ -27,7 +28,7 @@ export default function PointercratePartsBadge({ parts }) {
   if (!label) return null
 
   return (
-    <span className="pc-parts-badge" title={`Pointercrate: ${label}`}>
+    <span className={classes('pc-parts-badge')} title={`Pointercrate: ${label}`}>
       {label}
     </span>
   )

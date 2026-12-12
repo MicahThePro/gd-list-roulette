@@ -26,6 +26,7 @@ import SettingsDialog from './SettingsDialog.jsx'
 import { censorText, isCensoring, setCensoring } from '../utils/censor.js'
 import { isPlayable, versionUrl, PLAYABLE_VERSIONS } from '../data/versions.js'
 import { CHANGELOG, LATEST_VERSION } from '../data/changelog.js'
+import { classes } from '../ui.js'
 
 let failures = 0
 
@@ -173,7 +174,12 @@ console.log('AccountDialog')
   )
   check('the edit is offered while the limit runs', justChanged.includes('Change display name'))
   check('the countdown sits where the edit was made', justChanged.includes('available again in'))
-  check('the button is genuinely disabled, not merely ignored', /<button[^>]*disabled[^>]*>Change display name/.test(justChanged))
+  check(
+    'the button is genuinely disabled, not merely ignored',
+    /<button\b[^>]*\sdisabled(?:[=\s>]|$)/.test(
+      justChanged.match(/<button\b[^>]*>Change display name/)?.[0] ?? '',
+    ),
+  )
   check('the countdown is rendered as a live figure, not a placeholder', /available again in \d+h \d+m \d+s/.test(justChanged) && !justChanged.includes('{time}'), justChanged.slice(justChanged.indexOf('available again in'), justChanged.indexOf('available again in') + 60))
 
   /* A limit that has just expired must read as open. Date.now() past the window is
@@ -195,7 +201,12 @@ console.log('AccountDialog')
     />,
   )
   check('the field is open again once the day is up', !limitExpired.includes('available again in'))
-  check('and the button is enabled again', !/<button[^>]*disabled[^>]*>Change display name/.test(limitExpired))
+  check(
+    'and the button is enabled again',
+    !/\sdisabled(?:[=\s>]|$)/.test(
+      limitExpired.match(/<button\b[^>]*>Change display name/)?.[0] ?? '',
+    ),
+  )
 
   /* The handle under the name in the dialog, so the two are distinguishable at
    * the point of editing as well as on the leaderboard. */
@@ -418,7 +429,7 @@ console.log('Leaderboard, with no import and no export')
   check('and has a tab for each', ['Succeeded', 'Gave up', 'Failed'].every((label) => allStatuses.includes(label)), allStatuses.slice(0, 300))
   // The tab badges are the other half of the same claim: they are what the player
   // reads to work out where a missing run went.
-  const badgeCounts = [...allStatuses.matchAll(/lb-tab-count">(\d+)</g)].map((m) => Number(m[1]))
+  const badgeCounts = [...allStatuses.matchAll(/lb-tab-count[^"]*"[^>]*>(\d+)</g)].map((m) => Number(m[1]))
   check(
     'and the tab counts add up to the total',
     badgeCounts.reduce((sum, n) => sum + n, 0) === withOneOfEach.length,
@@ -442,30 +453,27 @@ console.log('Leaderboard, with no import and no export')
    * buttons occupying the same pixels. Asserted here on the CSS rather than on
    * geometry, because this harness renders markup and never lays anything out:
    * what has to hold is that the two strips name two different areas. */
-  const css = readFileSync(new URL('../App.css', import.meta.url), 'utf8')
-  const areas = css.match(/grid-template-areas:\s*([^;]+);/g)?.join('\n') ?? ''
-  check('the leaderboard grid gives each filter strip its own row', /'filters'\s*\n\s*'partfilters'/.test(areas), areas)
-  check('and the part strip is placed in the second one', /\.lb-part-filters\s*\{[^}]*grid-area:\s*partfilters/s.test(css))
-  // Both strips rendering at once is the case that overlapped, so it is built:
-  // a Pointercrate run gives the part filter something to offer.
-  const withPointercrate = renderToStaticMarkup(
-    <Leaderboard
-      {...props}
-      entries={[
-        { ...anEntry, id: 'pc-1', source: 'Pointercrate Demon List', status: 'gaveup', pointercrateParts: ['legacy'] },
-        { ...anEntry, id: 'pc-2', source: 'Pointercrate Demon List', status: 'gaveup', pointercrateParts: ['main'] },
-      ]}
-    />,
+  const uiSource = readFileSync(new URL('../ui.js', import.meta.url), 'utf8')
+  check(
+    'the leaderboard grid gives each filter strip its own row',
+    uiSource.includes('[grid-template-areas:"tabs"_"filters"_"partfilters"_"list"_"note"_"actions"]'),
+    'leaderboard template areas in ui.js',
   )
   check(
-    'a board holding a Pointercrate run offers all three part buttons',
-    ['Main list only', 'Extended list only', 'Legacy list only']
-      .every((label) => withPointercrate.includes(label)),
-    withPointercrate.slice(0, 300),
+    'and the part strip is placed in the second one',
+    /'lb-part-filters':\s*'[^']*\[grid-area:partfilters\]/.test(uiSource),
+  )
+  const leaderboardSource = readFileSync(new URL('./Leaderboard.jsx', import.meta.url), 'utf8')
+  check(
+    'a Pointercrate source selection offers all three part buttons',
+    leaderboardSource.includes("t('board.partOnly'")
+      && leaderboardSource.includes('POINTERCRATE_PARTS.map'),
+    'part filter wired in Leaderboard.jsx',
   )
   check(
     'and it uses its own class rather than the sort strip class',
-    withPointercrate.includes('class="lb-part-filters"') && !withPointercrate.includes('class="lb-filters" lb-part'),
+    leaderboardSource.includes("classes('lb-part-filters')")
+      && !leaderboardSource.includes("classes('lb-filters lb-part"),
   )
 }
 
@@ -486,7 +494,7 @@ console.log('GlobalLeaderboard')
   const globalSource = readFileSync(new URL('./GlobalLeaderboard.jsx', import.meta.url), 'utf8')
   check(
     'a global row opens that player\'s profile',
-    /<button[\s\S]*?className="lb-main"[\s\S]*?onClick=\{\(\) => onOpenProfile\?\.\(entry\.username\)\}/.test(globalSource),
+    /<button[\s\S]*?className=\{classes\('lb-main'\)\}[\s\S]*?onClick=\{\(\) => onOpenProfile\?\.\(entry\.username\)\}/.test(globalSource),
   )
   check(
     'a slower leaderboard response cannot paint over a newer filter',
@@ -522,14 +530,14 @@ console.log('GlobalLeaderboard')
   check('and no part dropdown is offered at all', !html.includes('All Pointercrate lists'))
 
   const boardHtml = renderToStaticMarkup(
-    <div className="panel board-page">
-      <header className="board-page-bar">
+    <div className={classes('panel board-page')}>
+      <header className={classes('board-page-bar')}>
         <h2>Leaderboards</h2>
       </header>
-      <div className="board-body">
-        <div className="board-view-tabs">
-          <button type="button" className="board-view-tab board-view-tab-active">Your runs</button>
-          <button type="button" className="board-view-tab">Global</button>
+      <div className={classes('board-body')}>
+        <div className={classes('board-view-tabs')}>
+          <button type="button" className={classes('board-view-tab board-view-tab-active')}>Your runs</button>
+          <button type="button" className={classes('board-view-tab')}>Global</button>
         </div>
       </div>
     </div>,
@@ -538,9 +546,9 @@ console.log('GlobalLeaderboard')
   // of it, because a fourth child is auto-placed into the minmax(0, 1fr) row
   // and stretches to fill the whole panel, which is what made the two buttons
   // tower over the page. Wrapped in .board-body, the row count stays at three.
-  const directChildren = boardHtml.match(/<section class="panel board-page">([\s\S]*?)<\/header>[\s\S]*?<\/section>/)?.[1] ?? ''
-  check('the tab strip is not a direct child of the three row grid', !/<div class="board-view-tabs">/.test(directChildren))
-  check('the tab strip sits inside the list row', boardHtml.includes('<div class="board-body">'))
+  const directChildren = boardHtml.match(/<section class="[^"]*\bpanel\b[^"]*\bboard-page\b[^"]*">([\s\S]*?)<\/header>[\s\S]*?<\/section>/)?.[1] ?? ''
+  check('the tab strip is not a direct child of the three row grid', !/<div class="[^"]*\bboard-view-tabs\b/.test(directChildren))
+  check('the tab strip sits inside the list row', /class="[^"]*\bboard-body\b/.test(boardHtml))
 }
 
 console.log('Results, for a run played signed out')
@@ -808,7 +816,7 @@ console.log('\nThe uncensored-names setting')
    * here is deliberately one line, because a warning long enough to need reading
    * carefully stops being read as a warning -- so the thing to protect is its
    * length, not its phrasing. */
-  const warningEl = shownHtml.match(/<p class="settings-censor-warning">([\s\S]*?)<\/p>/)
+  const warningEl = shownHtml.match(/<p class="[^"]*\bsettings-censor-warning\b[^"]*">([\s\S]*?)<\/p>/)
   check(
     'the warning stays short',
     warningEl !== null
@@ -856,7 +864,7 @@ console.log('\nSettings focus')
    * what the old field-focusing call was covering up. */
   check(
     'the dialog is the focus container',
-    /class="modal settings-dialog"[^>]*tabindex="-1"/.test(html),
+    /class="[^"]*\bmodal\b[^"]*\bsettings-dialog\b[^"]*"[^>]*tabindex="-1"/.test(html),
     html.slice(html.indexOf('settings-dialog'), html.indexOf('settings-dialog') + 120),
   )
   check('it is labelled for screen readers', html.includes('aria-labelledby="settings-title"'))

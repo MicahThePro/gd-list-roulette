@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { redeemLoginCode } from '../services/adminService'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /* The username the panel put in the link, read once as the initial value rather
    than in an effect. It never changes afterwards -- it is what the page was opened
@@ -70,16 +71,16 @@ export default function RedeemCodePage({ onExit, onRedeemed }) {
   }
 
   return (
-    <main className="page-shell admin-page">
-      <section className="panel admin-gate">
-        <p className="eyebrow">{t('redeem.eyebrow')}</p>
+    <main className={classes('page-shell admin-page')}>
+      <section className={classes('panel admin-gate')}>
+        <p className={classes('eyebrow')}>{t('redeem.eyebrow')}</p>
         <h2>{t('redeem.title')}</h2>
         <form onSubmit={handleSubmit}>
-          <p className="settings-hint">
+          <p className={classes('settings-hint')}>
             {t('redeem.hint')}
           </p>
 
-          <label className="admin-note">
+          <label className={classes('admin-note')}>
             {t('redeem.username')}
             <input
               type="text"
@@ -96,17 +97,17 @@ export default function RedeemCodePage({ onExit, onRedeemed }) {
           </label>
 
           {username.trim().length >= 3 && (
-            <div className="action-row">
-              <button type="button" className="secondary-button" onClick={handleCopyUsername}>
+            <div className={classes('action-row')}>
+              <button type="button" className={classes('secondary-button')} onClick={handleCopyUsername}>
                 {hasCopied ? t('redeem.copied') : t('redeem.copyUsername')}
               </button>
-              <span className="settings-hint">
+              <span className={classes('settings-hint')}>
                 {t('redeem.copyHint')}
               </span>
             </div>
           )}
 
-          <label className="admin-note">
+          <label className={classes('admin-note')}>
             {t('redeem.loginCode')}
             <input
               type="text"
@@ -124,13 +125,13 @@ export default function RedeemCodePage({ onExit, onRedeemed }) {
             />
           </label>
 
-          {error && <div className="validation-message">{error}</div>}
+          {error && <div className={classes('validation-message')}>{error}</div>}
 
-          <div className="action-row">
-            <button type="submit" className="primary-button" disabled={!canSubmit}>
+          <div className={classes('action-row')}>
+            <button type="submit" className={classes('primary-button')} disabled={!canSubmit}>
               {isWorking ? t('redeem.signingIn') : t('redeem.signInAs')}
             </button>
-            <button type="button" className="secondary-button" onClick={onExit}>
+            <button type="button" className={classes('secondary-button')} onClick={onExit}>
               {t('common.cancel')}
             </button>
           </div>

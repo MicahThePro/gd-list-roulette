@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const fromRoot = (relativePath) => fileURLToPath(new URL(relativePath, import.meta.url))
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   // The site is served from a repository subpath on GitHub Pages
   // (micahthepro.github.io/gd-list-roulette/), so a relative base is what makes
   // the main page's assets resolve. The admin entry overrides it per input, so

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatDurationMs, getRunElapsedMs, getSkipReasonLabel, SKIP_REASONS } from '../utils/roulette'
 import { censorText } from '../utils/censor'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit, customRunError = '' }) {
   const { t } = useTranslate()
@@ -158,36 +159,36 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
   }
 
   return (
-    <main className="page-shell roulette-page">
-      <div className="roulette-layout">
-        <section className="panel status-panel">
-          {customRunError && <p className="validation-message" role="alert">{customRunError}</p>}
+    <main className={classes('page-shell roulette-page')}>
+      <div className={classes('roulette-layout')}>
+        <section className={classes('panel status-panel')}>
+          {customRunError && <p className={classes('validation-message')} role="alert">{customRunError}</p>}
           {!run.customRunId && (
-            <aside className="recording-reminder" aria-label={t('roulette.recordingAdviceLabel')}>
+            <aside className={classes('recording-reminder')} aria-label={t('roulette.recordingAdviceLabel')}>
               <strong>{t('roulette.recordingTitle')}</strong>
               <span>{t('roulette.recordingBody')}</span>
             </aside>
           )}
-          <div className="status-header">
+          <div className={classes('status-header')}>
             <div>
-              <p className="eyebrow">{t('roulette.round', { number: run.rounds.length + 1 })}</p>
+              <p className={classes('eyebrow')}>{t('roulette.round', { number: run.rounds.length + 1 })}</p>
               <h2>{t('roulette.target', { target: run.currentTarget })}</h2>
             </div>
-            <div className="status-actions">
-              <span className="badge">{censorText(run.source)}</span>
+            <div className={classes('status-actions')}>
+              <span className={classes('badge')}>{censorText(run.source)}</span>
             </div>
           </div>
 
-          <div className="level-card">
+          <div className={classes('level-card')}>
             {run.currentLevel.thumbnail && (
               <a
-                className="level-thumbnail-link"
+                className={classes('level-thumbnail-link')}
                 href={run.currentLevel.permalink || run.currentLevel.detailUrl}
                 target="_blank"
                 rel="noreferrer"
               >
                 <img
-                  className="level-thumbnail"
+                  className={classes('level-thumbnail')}
                   src={run.currentLevel.thumbnail}
                   alt={t('roulette.thumbnailAlt', { name: censorText(run.currentLevel.name) })}
                   loading="lazy"
@@ -195,32 +196,38 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
               </a>
             )}
 
-            <p className="level-meta">{t('roulette.onTheList', { position: run.currentLevel.position })}</p>
+            <p className={classes('level-meta')}>{t('roulette.onTheList', { position: run.currentLevel.position })}</p>
             {/* The required rate and game version come from the Impossible
                 Levels site. Either can be absent, so each is rendered only
                 when present, and the row disappears entirely when neither is. */}
             {(run.currentLevel.rate || run.currentLevel.version) && (
-              <div className="level-badges">
+              <div className={classes('level-badges')}>
                 {run.currentLevel.rate && (
                   <span
-                    className={`level-rate level-rate-${run.currentLevel.rate.endsWith('TPS') ? 'tps' : 'fps'}`}
+                    className={classes(`level-rate level-rate-${run.currentLevel.rate.endsWith('TPS') ? 'tps' : 'fps'}`)}
                   >
                     {run.currentLevel.rate}
                   </span>
                 )}
                 {run.currentLevel.version && (
-                  <span className="level-version">v{run.currentLevel.version}</span>
+                  <span className={classes('level-version')}>v{run.currentLevel.version}</span>
                 )}
               </div>
             )}
             <h3>{censorText(run.currentLevel.name)}</h3>
             <p>{run.currentLevel.creator ? t('roulette.by', { creator: run.currentLevel.creator }) : t('roulette.communityPick')}</p>
-            <div className="timer-badge">{t('roulette.time', { time: formatDurationMs(displayElapsed) })}</div>
+            <div className={classes('timer-badge')}>{t('roulette.time', { time: formatDurationMs(displayElapsed) })}</div>
             {/* Only the clock that is actually running is shown. The level
                 countdown turns red in the last 30 seconds so the end of a run
                 is visible before it happens rather than announced. */}
             {levelLimitMs > 0 && (
-              <div className={`timer-badge timer-countdown${displayElapsed >= levelLimitMs - 30000 ? ' timer-countdown-urgent' : ''}`}>
+              <div
+                className={classes(
+                  'timer-badge',
+                  'timer-countdown',
+                  displayElapsed >= levelLimitMs - 30000 ? 'timer-countdown-urgent' : '',
+                )}
+              >
                 {t('roulette.levelTimeLeft', { time: formatDurationMs(Math.max(0, levelLimitMs - displayElapsed)) })}
               </div>
             )}
@@ -232,14 +239,20 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
               })
               const totalLeft = Math.max(0, totalLimitMs - totalUsed)
               return (
-                <div className={`timer-badge timer-countdown${totalLeft <= 30000 ? ' timer-countdown-urgent' : ''}`}>
+                <div
+                  className={classes(
+                    'timer-badge',
+                    'timer-countdown',
+                    totalLeft <= 30000 ? 'timer-countdown-urgent' : '',
+                  )}
+                >
                   {t('roulette.runTimeLeft', { time: formatDurationMs(totalLeft) })}
                 </div>
               )
             })()}
             {run.currentLevel.levelId != null ? (
               <button
-                className="level-id-link level-id-button"
+                className={classes('level-id-link level-id-button')}
                 type="button"
                 onClick={() => {
                   navigator.clipboard?.writeText(String(run.currentLevel.levelId))
@@ -250,7 +263,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
               </button>
             ) : (
               <a
-                className="level-id-link level-id-button"
+                className={classes('level-id-link level-id-button')}
                 href={run.currentLevel.detailUrl || run.currentLevel.permalink}
                 target="_blank"
                 rel="noreferrer"
@@ -258,10 +271,10 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
                 {t('roulette.viewOnChallengeList')}
               </a>
             )}
-            {levelCopyMessage && <div className="copy-toast">{levelCopyMessage}</div>}
+            {levelCopyMessage && <div className={classes('copy-toast')}>{levelCopyMessage}</div>}
           </div>
 
-          <div className="result-form">
+          <div className={classes('result-form')}>
             <label>
               {t('roulette.achieved')}
               <input
@@ -273,12 +286,12 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
                 onChange={(event) => handleInputChange(event.target.value)}
               />
             </label>
-            {validationMessage && <div className="validation-message">{validationMessage}</div>}
+            {validationMessage && <div className={classes('validation-message')}>{validationMessage}</div>}
           </div>
 
-          <div className="action-row">
+          <div className={classes('action-row')}>
             <button
-              className="primary-button"
+              className={classes('primary-button')}
               type="button"
               onClick={() => {
                 const numericValue = achievedPercent === '' ? run.currentTarget : Number(achievedPercent)
@@ -290,7 +303,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
             </button>
             {canSkip && (
               <button
-                className="secondary-button"
+                className={classes('secondary-button')}
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={isSkipPickerOpen}
@@ -299,14 +312,14 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
                 {t('roulette.skip')}
               </button>
             )}
-            <button className="secondary-button" type="button" onClick={() => onGiveUp()}>
+            <button className={classes('secondary-button')} type="button" onClick={() => onGiveUp()}>
               {t('roulette.giveUp')}
             </button>
             {/* Quitting discards the run entirely, unlike Give up which ends
                 it and records it. A single click only opens the confirm
                 dialog, because it is the one action here that cannot be undone. */}
             <button
-              className="secondary-button"
+              className={classes('secondary-button')}
               type="button"
               onClick={() => setIsConfirmingQuit(true)}
             >
@@ -316,24 +329,24 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
 
         </section>
 
-        <aside className="panel challenge-panel">
-          <div className="challenge-header">
-            <p className="eyebrow">{t('roulette.challengeBoard')}</p>
+        <aside className={classes('panel challenge-panel')}>
+          <div className={classes('challenge-header')}>
+            <p className={classes('eyebrow')}>{t('roulette.challengeBoard')}</p>
             <h3>{t('roulette.levelsHeading')}</h3>
           </div>
 
-          <div className="challenge-list" ref={challengeListRef}>
+          <div className={classes('challenge-list')} ref={challengeListRef}>
             {challengeEntries.map((entry) => (
-              <div key={entry.id} className="challenge-item">
+              <div key={entry.id} className={classes('challenge-item')}>
                 {/* The thumbnail cell is always rendered, even with no image to
                     put in it. Omitting it would pull the level name into the
                     thumbnail's grid column and squeeze the text. */}
                 {entry.thumbnail ? (
-                  <img src={entry.thumbnail} alt={t('roulette.thumbnailAlt', { name: censorText(entry.name) })} className="challenge-thumb" loading="lazy" />
+                  <img src={entry.thumbnail} alt={t('roulette.thumbnailAlt', { name: censorText(entry.name) })} className={classes('challenge-thumb')} loading="lazy" />
                 ) : (
-                  <span className="challenge-thumb challenge-thumb-empty" aria-hidden="true" />
+                  <span className={classes('challenge-thumb challenge-thumb-empty')} aria-hidden="true" />
                 )}
-                <div className="challenge-copy">
+                <div className={classes('challenge-copy')}>
                   <strong>{censorText(entry.name)}</strong>
                   <span>{entry.creator}</span>
                   <small>
@@ -355,12 +368,12 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
 
       {isSkipPickerOpen && canSkip && (
         <div
-          className="modal-backdrop"
+          className={classes('modal-backdrop')}
           onClick={() => setIsSkipPickerOpen(false)}
           role="presentation"
         >
           <div
-            className="modal skip-picker"
+            className={classes('modal skip-picker')}
             role="dialog"
             aria-modal="true"
             aria-labelledby="skip-dialog-title"
@@ -368,21 +381,21 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
           >
             <h2 id="skip-dialog-title">{t('roulette.skipDialogTitle')}</h2>
             <p>{t('roulette.skipDialogBody')}</p>
-            <div className="skip-reason-list">
+            <div className={classes('skip-reason-list')}>
               {SKIP_REASONS.map((reason) => (
                 <button
                   key={reason.id}
                   type="button"
-                  className="skip-reason-button"
+                  className={classes('skip-reason-button')}
                   onClick={() => chooseSkipReason(reason.id)}
                 >
                   {reason.label}
                 </button>
               ))}
             </div>
-            <div className="modal-actions">
+            <div className={classes('modal-actions')}>
               <button
-                className="secondary-button"
+                className={classes('secondary-button')}
                 type="button"
                 onClick={() => chooseSkipReason(null)}
                 autoFocus
@@ -390,7 +403,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
                 {t('roulette.skipWithoutReason')}
               </button>
               <button
-                className="secondary-button"
+                className={classes('secondary-button')}
                 type="button"
                 onClick={() => setIsSkipPickerOpen(false)}
               >
@@ -403,7 +416,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
 
       {isConfirmingQuit && (
         <div
-          className="modal-backdrop"
+          className={classes('modal-backdrop')}
           onClick={() => setIsConfirmingQuit(false)}
           role="presentation"
         >
@@ -411,7 +424,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
               assistive tech, and the click on the inner box is stopped so
               clicking inside it does not dismiss. */}
           <div
-            className="modal"
+            className={classes('modal')}
             role="dialog"
             aria-modal="true"
             aria-labelledby="quit-dialog-title"
@@ -419,9 +432,9 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
           >
             <h2 id="quit-dialog-title">{t('roulette.quitDialogTitle')}</h2>
             <p>{t('roulette.quitDialogBody')}</p>
-            <div className="modal-actions">
+            <div className={classes('modal-actions')}>
               <button
-                className="secondary-button"
+                className={classes('secondary-button')}
                 type="button"
                 onClick={() => setIsConfirmingQuit(false)}
                 autoFocus
@@ -429,7 +442,7 @@ export default function RoulettePage({ run, onSuccess, onSkip, onGiveUp, onQuit,
                 {t('roulette.noKeepPlaying')}
               </button>
               <button
-                className="danger-button"
+                className={classes('danger-button')}
                 type="button"
                 onClick={() => onQuit()}
               >

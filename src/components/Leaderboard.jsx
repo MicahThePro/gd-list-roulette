@@ -12,6 +12,7 @@ import SubmitRunForm from './SubmitRunForm'
 import { useTranslate } from '../i18n/useTranslate.js'
 import { translate } from '../i18n/i18n.js'
 import { RESULT_LABEL_KEYS, statusLabel } from '../utils/statusLabel.js'
+import { classes } from '../ui.js'
 
 const POINTERCRATE_SOURCE = 'Pointercrate Demon List'
 
@@ -50,12 +51,12 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
     .filter((reason) => reason.count > 0)
 
   return (
-    <div className="lb-detail">
-      <div className="lb-detail-head">
-        <button type="button" className="lb-back" onClick={onClose}>
+    <div className={classes('lb-detail')}>
+      <div className={classes('lb-detail-head')}>
+        <button type="button" className={classes('lb-back')} onClick={onClose}>
           {t('board.back')}
         </button>
-        <div className="lb-detail-title">
+        <div className={classes('lb-detail-title')}>
           <strong>{censorText(entry.source)}</strong>
           <span>
             {t('board.detailMeta', { date: formatWhen(entry.at), step: entry.step, rounds: entry.roundsPlayed })}
@@ -66,7 +67,7 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
         </div>
         <button
           type="button"
-          className="lb-delete"
+          className={classes('lb-delete')}
           onClick={() => {
             onRequestDelete(entry)
             onClose()
@@ -76,28 +77,28 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
         </button>
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card result-card">
+      <div className={classes('stats-grid')}>
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.outcome')}</span>
-          <strong className="stat-value-small">{statusLabel(t, entry.status)}</strong>
+          <strong className={classes('stat-value-small')}>{statusLabel(t, entry.status)}</strong>
         </div>
-        <div className="stat-card result-card">
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.reached')}</span>
           <strong>{entry.score}%</strong>
         </div>
-        <div className="stat-card result-card">
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.totalTime')}</span>
-          <strong className="stat-value-small">{totalTime}</strong>
+          <strong className={classes('stat-value-small')}>{totalTime}</strong>
         </div>
-        <div className="stat-card result-card">
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.avgPerLevel')}</span>
-          <strong className="stat-value-small">{avgTime}</strong>
+          <strong className={classes('stat-value-small')}>{avgTime}</strong>
         </div>
-        <div className="stat-card result-card">
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.passed')}</span>
           <strong>{entry.passed}</strong>
         </div>
-        <div className="stat-card result-card">
+        <div className={classes('stat-card result-card')}>
           <span>{t('board.skips')}</span>
           <strong>{entry.skipped}</strong>
         </div>
@@ -107,21 +108,21 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
           a run with no skips and a run recorded before reasons existed both
           have nothing to say here. */}
       {skipBreakdown.length > 0 && (
-        <div className="skip-breakdown">
-          <p className="results-section-label">{t('board.whySkipped')}</p>
-          <div className="skip-reason-chips">
+        <div className={classes('skip-breakdown')}>
+          <p className={classes('results-section-label')}>{t('board.whySkipped')}</p>
+          <div className={classes('skip-reason-chips')}>
             {skipBreakdown.map((reason) => (
-              <span key={reason.id} className="skip-reason-chip">
+              <span key={reason.id} className={classes('skip-reason-chip')}>
                 {getSkipReasonLabel(reason.id)}
-                <span className="skip-reason-chip-count">{reason.count}</span>
+                <span className={classes('skip-reason-chip-count')}>{reason.count}</span>
               </span>
             ))}
           </div>
         </div>
       )}
 
-      <p className="results-section-label">{t('board.levels')}</p>
-      <div className="history-list">
+      <p className={classes('results-section-label')}>{t('board.levels')}</p>
+      <div className={classes('history-list')}>
         {entry.rounds.length === 0 ? (
           <p>{t('board.noLevelsPlayed')}</p>
         ) : (
@@ -130,15 +131,15 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
             return (
               <div
                 key={`${round.id ?? 'round'}-${index}`}
-                className={round.result === 'gaveup' ? 'history-item history-item-final' : 'history-item'}
+                className={round.result === 'gaveup' ? classes('history-item history-item-final') : classes('history-item')}
               >
                 {round.thumbnail ? (
-                  <img className="history-thumb" src={round.thumbnail} alt="" loading="lazy" />
+                  <img className={classes('history-thumb')} src={round.thumbnail} alt="" loading="lazy" />
                 ) : (
-                  <span className="history-thumb history-thumb-empty" aria-hidden="true" />
+                  <span className={classes('history-thumb history-thumb-empty')} aria-hidden="true" />
                 )}
-                <span className="history-index">#{index + 1}</span>
-                <span className="history-copy">
+                <span className={classes('history-index')}>#{index + 1}</span>
+                <span className={classes('history-copy')}>
                   <strong title={censorText(round.name)}>{censorText(round.name)}</strong>
                   <small>
                     {round.result === 'gaveup'
@@ -156,10 +157,10 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
                             : t('board.achievedPercent', { achieved: round.achieved })}
                   </small>
                 </span>
-                <em className={`history-result history-result-${round.result}`}>
+                <em className={classes(`history-result history-result-${round.result}`)}>
                   {t(RESULT_LABEL_KEYS[round.result] ?? 'results.failed')}
                 </em>
-                <small className="history-time">
+                <small className={classes('history-time')}>
                   {Number.isFinite(round.ms) ? formatDurationMs(round.ms) : '--:--'}
                 </small>
               </div>
@@ -172,8 +173,8 @@ const RunDetail = ({ entry, onClose, onRequestDelete, auth }) => {
           finished with can be sent to the global leaderboard later without
           replaying it. `getPayload` posts this entry rather than a live run,
           which is the only thing the two entry points do differently. */}
-      <p className="results-section-label">{t('board.globalLeaderboard')}</p>
-      <div className="submit-panel">
+      <p className={classes('results-section-label')}>{t('board.globalLeaderboard')}</p>
+      <div className={classes('submit-panel')}>
         <SubmitRunForm
           auth={auth}
           isSubmittable={isSubmittable}
@@ -354,34 +355,34 @@ export default function Leaderboard({ entries, onDelete, auth }) {
 
   if (openEntry) {
     return (
-      <div className="lb-detail-wrap">
+      <div className={classes('lb-detail-wrap')}>
         <RunDetail entry={openEntry} onClose={() => setOpenId(null)} onRequestDelete={requestDelete} auth={auth} />
       </div>
     )
   }
 
   return (
-    <div className="leaderboard">
-      <div className="lb-tabs" role="tablist">
+    <div className={classes('leaderboard')}>
+      <div className={classes('lb-tabs')} role="tablist">
         {tabs.map((t) => (
           <button
             key={t.key}
             type="button"
             role="tab"
             aria-selected={t.key === tab}
-            className={t.key === tab ? 'lb-tab lb-tab-active' : 'lb-tab'}
+            className={t.key === tab ? classes('lb-tab lb-tab-active') : classes('lb-tab')}
             onClick={() => setTab(t.key)}
           >
             {/* `translate` rather than the hook's `t`: the map variable here is
                 named t and shadows it, exactly as it did before this was translated. */}
             {t.labelKey ? translate(t.labelKey) : t.label}
-            <span className="lb-tab-count">{t.items.length}</span>
+            <span className={classes('lb-tab-count')}>{t.items.length}</span>
           </button>
         ))}
       </div>
 
-      <label className="global-board-source">
-        <span className="visually-hidden">{t('board.filterByList')}</span>
+      <label className={classes('global-board-source')}>
+        <span className={classes('visually-hidden')}>{t('board.filterByList')}</span>
         <select value={source} onChange={(event) => handleSourceChange(event.target.value)}>
           {SOURCES.map((entry) => (
             <option key={entry.id} value={entry.id}>
@@ -392,12 +393,12 @@ export default function Leaderboard({ entries, onDelete, auth }) {
       </label>
 
       {activeFilters.length > 0 && activeTab.items.length > 0 && (
-        <div className="lb-filters" role="group" aria-label={t('board.sortRuns')}>
+        <div className={classes('lb-filters')} role="group" aria-label={t('board.sortRuns')}>
           {activeFilters.map((f) => (
             <button
               key={f.key}
               type="button"
-              className={f.key === activeFilter?.key ? 'lb-filter lb-filter-active' : 'lb-filter'}
+              className={f.key === activeFilter?.key ? classes('lb-filter lb-filter-active') : classes('lb-filter')}
               aria-pressed={f.key === activeFilter?.key}
               onClick={() => setFilter(f.key)}
             >
@@ -411,10 +412,10 @@ export default function Leaderboard({ entries, onDelete, auth }) {
         /* Its own class rather than a second `.lb-filters`: the grid has one
            `filters` area, and two children in one named area are placed into the
            same cell, which painted these chips on top of the sort chips. */
-        <div className="lb-part-filters" role="group" aria-label={t('board.filterByPointercrate')}>
+        <div className={classes('lb-part-filters')} role="group" aria-label={t('board.filterByPointercrate')}>
           <button
             type="button"
-            className={parts === '' ? 'lb-filter lb-filter-active' : 'lb-filter'}
+            className={parts === '' ? classes('lb-filter lb-filter-active') : classes('lb-filter')}
             aria-pressed={parts === ''}
             onClick={() => setParts('')}
           >
@@ -424,7 +425,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
             <button
               key={part.id}
               type="button"
-              className={parts === part.id ? 'lb-filter lb-filter-active' : 'lb-filter'}
+              className={parts === part.id ? classes('lb-filter lb-filter-active') : classes('lb-filter')}
               aria-pressed={parts === part.id}
               onClick={() => setParts(parts === part.id ? '' : part.id)}
             >
@@ -435,7 +436,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
       )}
 
       {partItems.length === 0 ? (
-        <p className="lb-empty">
+        <p className={classes('lb-empty')}>
           {/* A filter that emptied the board needs a different sentence from a tab
               that was already empty. "No cleared runs yet" would be a claim about
               the account that is simply false -- there are cleared runs, they are
@@ -447,18 +448,18 @@ export default function Leaderboard({ entries, onDelete, auth }) {
               : t(EMPTY_TAB_MESSAGES[activeTab.key] ?? 'board.emptyGeneric')}
         </p>
       ) : (
-        <div className="lb-list">
+        <div className={classes('lb-list')}>
           {visibleItems.map((entry, index) => (
-            <div key={entry.id} className="lb-row">
-              <span className="lb-rank">{index + 1}</span>
-              <button type="button" className="lb-main" onClick={() => setOpenId(entry.id)}>
-                <span className="lb-top">
+            <div key={entry.id} className={classes('lb-row')}>
+              <span className={classes('lb-rank')}>{index + 1}</span>
+              <button type="button" className={classes('lb-main')} onClick={() => setOpenId(entry.id)}>
+                <span className={classes('lb-top')}>
                   <strong>{entry.score}%</strong>
-                  <em className={`lb-status lb-status-${entry.status}`}>
+                  <em className={classes(`lb-status lb-status-${entry.status}`)}>
                     {statusLabel(t, entry.status)}
                   </em>
                 </span>
-                <span className="lb-sub">
+                <span className={classes('lb-sub')}>
                   {t('board.rowMeta', { source: censorText(entry.source), step: entry.step, rounds: entry.roundsPlayed })}
                   {/* The parts, inline rather than as a pill in the top row: this
                       sub-line is already the "what was this run" line, and a pill
@@ -469,11 +470,11 @@ export default function Leaderboard({ entries, onDelete, auth }) {
                   {entry.skipped > 0 && t('board.rowSkipped', { count: entry.skipped })}
                   {entry.avgMs ? t('board.rowAvg', { time: formatDurationMs(entry.avgMs) }) : ''}
                 </span>
-                <span className="lb-when">{formatWhen(entry.at)}</span>
+                <span className={classes('lb-when')}>{formatWhen(entry.at)}</span>
               </button>
               <button
                 type="button"
-                className="lb-delete"
+                className={classes('lb-delete')}
                 onClick={() => requestDelete(entry)}
                 aria-label={t('board.deleteRun')}
               >
@@ -485,7 +486,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
       )}
 
       {entries.length > 0 && (
-        <p className="lb-note">
+        <p className={classes('lb-note')}>
           {t('board.storedNote', { count: entries.length, max: MAX_ENTRIES })}
         </p>
       )}
@@ -503,7 +504,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
           cannot happen by accident. */}
       {pendingEntry && (
         <div
-          className="modal-backdrop"
+          className={classes('modal-backdrop')}
           onClick={() => setPendingDeleteId(null)}
           role="presentation"
         >
@@ -511,7 +512,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
               assistive tech, and the click on the inner box is stopped so
               clicking inside it does not dismiss. */}
           <div
-            className="modal"
+            className={classes('modal')}
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-ranked-title"
@@ -519,9 +520,9 @@ export default function Leaderboard({ entries, onDelete, auth }) {
           >
             <h2 id="delete-ranked-title">{t('board.deleteRankedTitle')}</h2>
             <p>{t('board.deleteRankedBody')}</p>
-            <div className="modal-actions">
+            <div className={classes('modal-actions')}>
               <button
-                className="secondary-button"
+                className={classes('secondary-button')}
                 type="button"
                 onClick={() => setPendingDeleteId(null)}
                 autoFocus
@@ -529,7 +530,7 @@ export default function Leaderboard({ entries, onDelete, auth }) {
                 {t('board.keepRun')}
               </button>
               <button
-                className="danger-button"
+                className={classes('danger-button')}
                 type="button"
                 onClick={confirmDelete}
               >

@@ -16,6 +16,7 @@ import { POINTERCRATE_PARTS } from '../services/pointercrateParts.js'
 import { censorText } from '../utils/censor'
 import { translate } from '../i18n/i18n.js'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 const CHALLENGE_LIST_SOURCE = 'challengelist'
 const IMPOSSIBLE_LEVELS_SOURCE = 'impossiblelevels'
@@ -261,21 +262,21 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
   }
 
   return (
-    <main className="page-shell home-page">
+    <main className={classes('page-shell home-page')}>
       {/* The leaderboard replaces the start form rather than overlaying it.
           A fixed overlay measured correctly in the DOM but did not reliably
           paint above the page, and a full-page view is simpler and matches the
           request for it to fill the screen. */}
       {isBoardOpen ? (
-        <section className="panel board-page">
-          <header className="board-page-bar">
+        <section className={classes('panel board-page')}>
+          <header className={classes('board-page-bar')}>
             <div>
-              <p className="eyebrow">{t('home.eyebrowRuns')}</p>
+              <p className={classes('eyebrow')}>{t('home.eyebrowRuns')}</p>
               <h2>{t('home.leaderboards')}</h2>
             </div>
             <button
               type="button"
-              className="secondary-button"
+              className={classes('secondary-button')}
               onClick={() => setIsBoardOpen(false)}
             >
               {t('common.back')}
@@ -294,29 +295,29 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
               over the whole page. It is placed inside the list row instead, so
               the row count is unchanged and the strip is only as tall as it
               needs to be. */}
-          <div className="board-body">
+          <div className={classes('board-body')}>
             {/* The tab strip only exists with an account. Signed out there is one
                 board, so a strip offering a choice that is not really there would
                 be decoration pretending to be a control. */}
             {hasAccount && (
-              <div className="board-view-tabs" role="tablist" aria-label={t('board.leaderboardAria')}>
+              <div className={classes('board-view-tabs')} role="tablist" aria-label={t('board.leaderboardAria')}>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'mine'}
-                  className={activeTab === 'mine' ? 'board-view-tab board-view-tab-active' : 'board-view-tab'}
+                  className={activeTab === 'mine' ? classes('board-view-tab board-view-tab-active') : classes('board-view-tab')}
                   onClick={() => setBoardTab('mine')}
                 >
                   {t('home.yourRuns')}
                   {history.entries.length > 0 && (
-                    <span className="lb-badge">{history.entries.length}</span>
+                    <span className={classes('lb-badge')}>{history.entries.length}</span>
                   )}
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'global'}
-                  className={activeTab === 'global' ? 'board-view-tab board-view-tab-active' : 'board-view-tab'}
+                  className={activeTab === 'global' ? classes('board-view-tab board-view-tab-active') : classes('board-view-tab')}
                   onClick={() => setBoardTab('global')}
                 >
                   {t('home.global')}
@@ -329,7 +330,7 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
                  absence to be noticed. A player who has run on this site before
                  will look for their own runs, and "nothing here" reads as lost
                  data unless it is explained. */
-              <p className="settings-note board-signed-out-note">
+              <p className={classes('settings-note board-signed-out-note')}>
                 {t('home.boardSignedOut')}
               </p>
           )}
@@ -337,11 +338,11 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
           {activeTab === 'global' ? (
             <GlobalLeaderboard user={auth.user} onOpenProfile={onOpenProfile} />
           ) : (
-            <div className="board-personal">
+            <div className={classes('board-personal')}>
               {/* Only on the personal board: a failed delete is about this list, and
                   a message sitting under the global board would blame the wrong
                   thing. */}
-              {boardError && <div className="validation-message">{boardError}</div>}
+              {boardError && <div className={classes('validation-message')}>{boardError}</div>}
               <Leaderboard
                 entries={history.entries}
                 onDelete={(id) => history.deleteEntry(id, { onServerError: reportBoardError })}
@@ -352,26 +353,26 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
           </div>
         </section>
       ) : (
-      <section className="panel hero-panel">
-        <header className="hero-copy">
-          <p className="eyebrow">{t('home.eyebrow')}</p>
-          <h1>
+      <section className={classes('panel hero-panel')}>
+        <header className={classes('hero-copy')}>
+          <p className={classes('eyebrow')}>{t('home.eyebrow')}</p>
+          <h1 className="m-0 text-[clamp(2.15rem,7vw,3.75rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-ink">
             {SITE_NAME}
-            <span className="hero-version">{LATEST_VERSION}</span>
+            <span className={classes('hero-version')}>{LATEST_VERSION}</span>
             <WorkerSignal />
           </h1>
-          <p className="lead">
+          <p className={classes('lead')}>
             {t('home.lead')}
           </p>
         </header>
 
-        <div className="hero-columns">
-          <div className="hero-column hero-column-main">
-            <form className="setup-form" onSubmit={handleSubmit}>
-          <div className="settings-row">
+        <div className={classes('hero-columns')}>
+          <div className={classes('hero-column hero-column-main')}>
+            <form className={classes('setup-form')} onSubmit={handleSubmit}>
+          <div className={classes('settings-row')}>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => setIsSettingsOpen(true)}
               aria-expanded={isSettingsOpen}
             >
@@ -379,7 +380,7 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
             </button>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => setIsBoardOpen((open) => !open)}
               aria-expanded={isBoardOpen}
             >
@@ -387,19 +388,19 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
               {/* The count is the account's runs, so it is only shown to somebody
                   signed in who can actually open the board it counts. */}
               {hasAccount && history.entries.length > 0 && (
-                <span className="lb-badge">{history.entries.length}</span>
+                <span className={classes('lb-badge')}>{history.entries.length}</span>
               )}
             </button>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => setIsChangelogOpen(true)}
             >
               {t('home.whatsNew')}
             </button>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => {
                 if (auth.user) setIsCustomBuilderOpen(true)
                 else setIsAccountOpen(true)
@@ -409,12 +410,12 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
             </button>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => setIsAccountOpen(true)}
             >
               {auth.user ? auth.user.displayName : t('home.signIn')}
             </button>
-            <span className="settings-summary">
+            <span className={classes('settings-summary')}>
               {t('home.stepSummary', { step: percentStep, rounds: estimatedRounds })}
               {/* Best score is read off the account's runs, so signed out there is
                   no best to report -- and showing a bare "Best 0%" would read as a
@@ -426,7 +427,7 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
           <label>
             {t('home.listSource')}
             <select
-              className="source-select"
+              className={classes('source-select')}
               value={source}
               onChange={(event) => setSource(event.target.value)}
             >
@@ -451,10 +452,10 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
               second list there to choose, so a greyed-out control would only
               raise the question. */}
           {isPointercrate && (
-            <fieldset className="pointercrate-parts">
+            <fieldset className={classes('pointercrate-parts')}>
               <legend>{t('home.pointercrateLists')}</legend>
               {POINTERCRATE_PARTS.map((part) => (
-                <label className="settings-toggle-row" key={part.id}>
+                <label className={classes('settings-toggle-row')} key={part.id}>
                   <input
                     type="checkbox"
                     checked={pointercrateParts.includes(part.id)}
@@ -469,14 +470,14 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
               {/* Said outright, because it is the one non-obvious thing about these three:
                   that together the first two are the whole ranked top 150, which is
                   what this source played before the boxes existed. */}
-              <small className="pointercrate-parts-hint">
+              <small className={classes('pointercrate-parts-hint')}>
                 {t('home.pointercrateHint')}
               </small>
             </fieldset>
           )}
 
           {isRankable && (
-            <div className="range-row">
+            <div className={classes('range-row')}>
               <label>
                 {t('home.startRank')}
                 <input
@@ -497,11 +498,11 @@ export default function HomePage({ onStart, onOpenCustomRun, history, gameRules,
                   placeholder={String(rangeMax)}
                 />
               </label>
-              <small className="range-hint">{t('home.arrowHint')}</small>
+              <small className={classes('range-hint')}>{t('home.arrowHint')}</small>
             </div>
           )}
 
-          <button type="submit" className="primary-button" disabled={isLoading}>
+          <button type="submit" className={classes('primary-button')} disabled={isLoading}>
             {isLoading ? t('home.loadingList', { source: SOURCE_LABELS[source] ?? t('common.loading') }) : t('home.startRoulette')}
           </button>
             </form>

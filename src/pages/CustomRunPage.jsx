@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCustomRun, getCustomRunLevel } from '../services/customRunService'
 import { censorText } from '../utils/censor'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 const formatLimit = (milliseconds, offLabel, t) =>
   milliseconds > 0 ? t('common.minutes', { count: Number((milliseconds / 60_000).toFixed(1)) }) : offLabel
@@ -55,28 +56,28 @@ export default function CustomRunPage({ id, onStart, onBack }) {
 
   if (isLoading) {
     return (
-      <main className="page-shell">
-        <section className="panel custom-run-landing"><p>{t('custom.loading')}</p></section>
+      <main className={classes('page-shell')}>
+        <section className={classes('panel custom-run-landing')}><p>{t('custom.loading')}</p></section>
       </main>
     )
   }
 
   return (
-    <main className="page-shell">
-      <section className="panel custom-run-landing">
-        <p className="eyebrow">{t('custom.eyebrow')}</p>
+    <main className={classes('page-shell')}>
+      <section className={classes('panel custom-run-landing')}>
+        <p className={classes('eyebrow')}>{t('custom.eyebrow')}</p>
         <h1>{censorText(definition?.source ?? t('custom.title'))}</h1>
-        {error && <p className="validation-message" role="alert">{error}</p>}
+        {error && <p className={classes('validation-message')} role="alert">{error}</p>}
         {definition && (
           <>
-            <p className="lead">
+            <p className={classes('lead')}>
               {t('custom.createdBy', {
                 creator: censorText(definition.creator.displayName),
                 username: definition.creator.username,
                 count: definition.levelCount,
               })}
             </p>
-            <div className="custom-run-rules-summary">
+            <div className={classes('custom-run-rules-summary')}>
               <div><span>{t('custom.percentIncrement')}</span><strong>+{definition.percentStep}%</strong></div>
               <div>
                 <span>{t('custom.allowSkipping')}</span>
@@ -91,14 +92,14 @@ export default function CustomRunPage({ id, onStart, onBack }) {
                 <strong>{formatLimit(definition.totalTimeLimitMs, t('common.off'), t)}</strong>
               </div>
             </div>
-            <p className="settings-note">
+            <p className={classes('settings-note')}>
               {t('custom.rulesNote')}
             </p>
-            <div className="action-row">
-              <button type="button" className="primary-button" onClick={start} disabled={isStarting}>
+            <div className={classes('action-row')}>
+              <button type="button" className={classes('primary-button')} onClick={start} disabled={isStarting}>
                 {isStarting ? t('custom.starting') : t('custom.start')}
               </button>
-              <button type="button" className="secondary-button" onClick={onBack}>
+              <button type="button" className={classes('secondary-button')} onClick={onBack}>
                 {t('custom.backHome')}
               </button>
             </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The percentage-step setting, shown in a dialog like the What's new and quit
@@ -114,10 +115,10 @@ export default function SettingsDialog({
   if (!isOpen) return null
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
+    <div className={classes('modal-backdrop')} onClick={onClose} role="presentation">
       <div
         ref={dialogRef}
-        className="modal settings-dialog"
+        className={classes('modal settings-dialog')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
@@ -127,15 +128,15 @@ export default function SettingsDialog({
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDownForFocus}
       >
-        <div className="changelog-head">
+        <div className={classes('changelog-head')}>
           <div>
-            <p className="eyebrow">{t('settings.eyebrow')}</p>
+            <p className={classes('eyebrow')}>{t('settings.eyebrow')}</p>
             <h2 id="settings-title">{t('settings.title')}</h2>
           </div>
           <button
             ref={closeRef}
             type="button"
-            className="secondary-button changelog-close"
+            className={classes('secondary-button changelog-close')}
             onClick={() => {
               setHasSeenHint(true)
               onCommit()
@@ -146,9 +147,9 @@ export default function SettingsDialog({
           </button>
         </div>
 
-        <div className="settings-dialog-body">
-          <section className="settings-section">
-            <label className="settings-field">
+        <div className={classes('settings-dialog-body')}>
+          <section className={classes('settings-section')}>
+            <label className={classes('settings-field')}>
               {t('settings.percentIncrement')}
               <input
                 type="text"
@@ -164,7 +165,7 @@ export default function SettingsDialog({
               />
             </label>
 
-            <p className="settings-hint" id="settings-step-hint">
+            <p className={classes('settings-hint')} id="settings-step-hint">
               {t('settings.stepHint', {
                 step: percentStep,
                 rounds: estimatedRounds,
@@ -173,14 +174,14 @@ export default function SettingsDialog({
             </p>
 
             {!hasSeenHint && (
-              <p className="settings-note">
+              <p className={classes('settings-note')}>
                 {t('settings.savedOnBlur')}
               </p>
             )}
           </section>
 
-          <section className="settings-section">
-            <label className="settings-toggle-row">
+          <section className={classes('settings-section')}>
+            <label className={classes('settings-toggle-row')}>
               <input
                 type="checkbox"
                 checked={allowSkip}
@@ -193,8 +194,8 @@ export default function SettingsDialog({
             </label>
           </section>
 
-          <section className="settings-section">
-            <label className="settings-field">
+          <section className={classes('settings-section')}>
+            <label className={classes('settings-field')}>
               {t('settings.levelLimit')}
               <input
                 type="text"
@@ -207,15 +208,15 @@ export default function SettingsDialog({
               />
             </label>
 
-            <p className="settings-hint" id="settings-level-limit-hint">
+            <p className={classes('settings-hint')} id="settings-level-limit-hint">
               {levelTimeLimitDraft === '' || Number(levelTimeLimitDraft) === 0
                 ? t('settings.levelLimitOff')
                 : t('settings.levelLimitOn')}
             </p>
           </section>
 
-          <section className="settings-section">
-            <label className="settings-field">
+          <section className={classes('settings-section')}>
+            <label className={classes('settings-field')}>
               {t('settings.totalLimit')}
               <input
                 type="text"
@@ -228,7 +229,7 @@ export default function SettingsDialog({
               />
             </label>
 
-            <p className="settings-hint" id="settings-total-limit-hint">
+            <p className={classes('settings-hint')} id="settings-total-limit-hint">
               {totalTimeLimitDraft === '' || Number(totalTimeLimitDraft) === 0
                 ? t('settings.totalLimitOff')
                 : t('settings.totalLimitOn')}
@@ -243,8 +244,8 @@ export default function SettingsDialog({
               point here is only ever "these names can contain swearing" -- which
               fits in a sentence, and which stays visible rather than needing a
               confirm the player can dismiss and forget. */}
-          <section className="settings-section">
-            <label className="settings-toggle-row">
+          <section className={classes('settings-section')}>
+            <label className={classes('settings-toggle-row')}>
               <input
                 type="checkbox"
                 checked={!isMasked}
@@ -257,13 +258,13 @@ export default function SettingsDialog({
             </label>
 
             {!isMasked && (
-              <p className="settings-censor-warning">
+              <p className={classes('settings-censor-warning')}>
                 {t('settings.censorWarning')}
               </p>
             )}
           </section>
 
-          <p className="settings-note settings-note-footer">
+          <p className={classes('settings-note settings-note-footer')}>
             {t('settings.footer')}
           </p>
         </div>
