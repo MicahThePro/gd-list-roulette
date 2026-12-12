@@ -568,7 +568,11 @@ This applies D1 schema changes and should be run before any worker deployment wh
 npm run worker:deploy
 ```
 
-This deploys the worker logic and API layer to Cloudflare.
+This deploys the worker logic and API layer to Cloudflare. Frontend-only
+changes do not need it; Worker route changes do. The Global Shitty List is
+loaded through `/gsl/levels` on this Worker (same pattern as Challenge List /
+Impossible Levels), so a deploy is required whenever that proxy changes —
+otherwise production keeps calling a Worker that does not yet expose the route.
 
 ### Full order
 

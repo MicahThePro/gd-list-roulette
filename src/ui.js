@@ -46,7 +46,7 @@ export const classes = (...names) =>
     .join(' ')
 
 const field =
-  'box-border w-full rounded-lg border border-line bg-surface-2 px-3.5 py-3 text-base text-ink outline-none transition placeholder:text-ink-faint focus:border-accent focus:ring-2 focus:ring-accent/20'
+  'box-border w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-3 text-base text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition placeholder:text-ink-faint hover:border-accent/40 focus:border-accent focus:bg-surface-2 focus:ring-2 focus:ring-accent/30'
 
 const btnBase =
   'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45'
@@ -116,7 +116,7 @@ export const CLASS_MAP = {
   'account-name-form': `grid gap-3 ${prefixAll("[&_input]", field)}`,
   'result-form': `grid gap-3 ${prefixAll("[&_input]", field)}`,
   'submit-field': `grid gap-2 text-sm text-ink-soft ${prefixAll("[&_input]", field)} ${prefixAll("[&_select]", field)}`,
-  'settings-field': `grid gap-2 text-sm text-ink ${prefixAll("[&_input]", field)}`,
+  'settings-field': `grid gap-2 text-sm text-ink ${prefixAll("[&_input]", field)} ${prefixAll("[&_select]", field)}`,
   'admin-gate': `grid gap-3 ${prefixAll("[&_input]", field)}`,
   'admin-note': `grid gap-2 ${prefixAll("[&_input]", field)}`,
   'admin-search': `grid gap-2 ${prefixAll("[&_input]", field)}`,
@@ -197,8 +197,8 @@ export const CLASS_MAP = {
     'grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 max-md:grid-cols-[64px_minmax(0,1fr)] max-md:grid-rows-[auto_auto_auto] max-md:gap-y-1.5 max-md:[grid-template-areas:"thumb_copy"_"thumb_result"_"time_time"]',
   'history-item-final': 'border-accent/30 bg-accent/5',
   'history-thumb':
-    'h-[42px] w-[72px] rounded-md object-cover max-md:h-[37px] max-md:w-16 max-md:[grid-area:thumb]',
-  'history-thumb-empty': 'bg-surface-3',
+    'h-[42px] w-[72px] rounded-lg border border-line-strong bg-canvas object-cover shadow-sm brightness-[0.94] contrast-[0.96] saturate-[0.88] max-md:h-[37px] max-md:w-16 max-md:[grid-area:thumb]',
+  'history-thumb-empty': '!border-line !bg-surface-3 !brightness-100 !contrast-100 !saturate-100 !shadow-none',
   'history-index': 'text-xs tabular-nums text-ink-faint max-md:hidden',
   'history-copy': 'min-w-0 max-md:[grid-area:copy] [&_strong]:block [&_strong]:truncate [&_strong]:text-ink [&_small]:text-xs [&_small]:text-ink-mute',
   'history-result': 'justify-self-end rounded-md px-2 py-0.5 text-xs font-semibold max-md:justify-self-start max-md:[grid-area:result]',
@@ -225,8 +225,10 @@ export const CLASS_MAP = {
   'level-card': 'grid gap-4 rounded-xl border border-line bg-surface-2/70 p-5 max-md:rounded-xl max-md:p-4',
   'level-badges': 'flex flex-wrap gap-2',
   'level-meta': 'grid gap-1 text-sm text-ink-mute',
-  'level-thumbnail-link': 'block overflow-hidden rounded-lg border border-line',
-  'level-thumbnail': 'aspect-video w-full object-cover',
+  'level-thumbnail-link':
+    'block overflow-hidden rounded-xl border border-line-strong bg-canvas shadow-sm ring-1 ring-black/25',
+  'level-thumbnail':
+    'aspect-video w-full object-cover brightness-[0.94] contrast-[0.96] saturate-[0.88]',
   'level-id-link': 'font-semibold text-accent hover:underline',
   'level-id-button':
     'cursor-pointer rounded-md border border-line bg-surface px-2 py-1 text-xs font-semibold text-ink-soft hover:border-accent/40 hover:text-ink',
@@ -240,8 +242,9 @@ export const CLASS_MAP = {
   'challenge-list': 'grid gap-2 overflow-y-auto max-md:h-auto max-md:overflow-visible',
   'challenge-item':
     'grid min-h-0 grid-cols-[72px_minmax(0,1fr)] gap-3 rounded-lg border border-line bg-surface p-2.5 max-md:grid-cols-[60px_minmax(0,1fr)]',
-  'challenge-thumb': 'h-[72px] w-[72px] rounded-md object-cover max-md:h-[60px] max-md:w-[60px]',
-  'challenge-thumb-empty': 'bg-surface-3',
+  'challenge-thumb':
+    'h-[72px] w-[72px] rounded-lg border border-line-strong bg-canvas object-cover shadow-sm brightness-[0.94] contrast-[0.96] saturate-[0.88] max-md:h-[60px] max-md:w-[60px]',
+  'challenge-thumb-empty': '!border-line !bg-surface-3 !brightness-100 !contrast-100 !saturate-100 !shadow-none',
   'challenge-copy': 'min-w-0 [&_strong]:block [&_strong]:truncate [&_strong]:text-ink [&_small]:text-xs [&_small]:text-ink-mute',
   'skip-picker': 'w-[min(380px,100%)]',
   'skip-reason-list': 'mt-1 grid gap-2',
@@ -353,13 +356,14 @@ export const CLASS_MAP = {
   'custom-run-order': 'grid gap-2 [&_ol]:m-0 [&_ol]:grid [&_ol]:max-h-80 [&_ol]:list-none [&_ol]:gap-2 [&_ol]:overflow-y-auto [&_ol]:p-0 max-md:[&_ol]:max-h-[260px]',
   'custom-run-order-head': 'flex items-center justify-between gap-2',
   'custom-run-preview':
-    'grid grid-cols-[110px_minmax(0,1fr)] gap-3 rounded-lg border border-line bg-surface-2 p-2.5 max-sm:grid-cols-[86px_minmax(0,1fr)]',
-  'custom-run-preview-placeholder': 'aspect-video w-[110px] rounded-md bg-surface-3 max-sm:w-[86px]',
+    'grid grid-cols-[110px_minmax(0,1fr)] gap-3 rounded-lg border border-line bg-surface-2 p-2.5 max-sm:grid-cols-[86px_minmax(0,1fr)] [&_img]:aspect-video [&_img]:h-full [&_img]:w-full [&_img]:rounded-lg [&_img]:border [&_img]:border-line-strong [&_img]:bg-canvas [&_img]:object-cover [&_img]:shadow-sm [&_img]:brightness-[0.94] [&_img]:contrast-[0.96] [&_img]:saturate-[0.88]',
+  'custom-run-preview-placeholder':
+    'flex aspect-video w-[110px] items-center justify-center rounded-lg border border-line bg-surface-3 text-center text-xs text-ink-faint max-sm:w-[86px]',
   'custom-run-rank-field': 'grid gap-2',
   'custom-run-rules': 'grid gap-3',
   'custom-run-rules-summary':
     'grid grid-cols-1 gap-2.5 sm:grid-cols-2 [&_div]:grid [&_div]:gap-1 [&_div]:rounded-lg [&_div]:border [&_div]:border-line [&_div]:bg-surface-2 [&_div]:p-3.5 [&_span]:text-xs [&_span]:text-ink-mute [&_strong]:text-ink',
-  'custom-run-share': 'grid min-h-0 gap-3 overflow-y-auto rounded-xl border border-line bg-surface-2/60 p-5 max-sm:p-3.5 [&_h3]:m-0 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:text-ink-soft',
+  'custom-run-share': `grid min-h-0 gap-3 overflow-y-auto rounded-xl border border-line bg-surface-2/60 p-5 max-sm:p-3.5 [&_h3]:m-0 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:text-ink-soft ${prefixAll('[&_input]', field)}`,
   'custom-run-landing': 'grid max-w-[760px] gap-4 text-left [&_h1]:m-0 [&_h1]:text-ink',
 
   // Preview banner
