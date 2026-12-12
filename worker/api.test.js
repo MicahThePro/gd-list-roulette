@@ -737,6 +737,7 @@ console.log('the Global Shitty List proxy forwards with CORS')
       headers: {
         Origin: 'https://gd-list-roulette.xyz',
         'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'cache-control,pragma',
       },
     })
     check('a browser preflight is answered', preflight.status === 204, String(preflight.status))
@@ -745,6 +746,9 @@ console.log('the Global Shitty List proxy forwards with CORS')
       preflight.headers.get('access-control-allow-origin') === '*',
       preflight.headers.get('access-control-allow-origin'),
     )
+    const allowed = (preflight.headers.get('access-control-allow-headers') || '').toLowerCase()
+    check('preflight allows Cache-Control from fetch cache modes', allowed.includes('cache-control'), allowed)
+    check('preflight allows Pragma from fetch cache modes', allowed.includes('pragma'), allowed)
   } finally {
     globalThis.fetch = originalFetch
   }

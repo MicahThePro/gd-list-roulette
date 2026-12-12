@@ -486,10 +486,12 @@ export const mapGslLevelToLevel = (level) => {
   }
 }
 const fetchGslPage = async (offset, fetcher, limit = GSL_PAGE_SIZE) => {
-  // `_v=3` + /api/gsl/levels: new cache key and path vs the old /gsl/levels miss.
-  // `cache: 'no-store'` stops fetch() from replaying a stored error response.
+  // New path + `_v=3` so this cannot reuse a cross-origin cached 404 for the
+  // older `/gsl/levels?...` URL. Clearing site data on gd-list-roulette.xyz
+  // does not clear the HTTP cache for workers.dev — navigation can look fine
+  // while fetch() still replays that miss. Match challenge-list: plain fetch.
   const url = `${GSL_URL}?list=${GSL_LIST_TYPE}&limit=${limit}&offset=${offset}&_v=3`
-  const response = await fetcher(url, { cache: 'no-store' })
+  const response = await fetcher(url)
   if (!response?.ok) {
     throw new Error(censorText(`Failed to load the ${LIST_SOURCES.GSL}.`))
   }

@@ -77,10 +77,14 @@ const CORS_HEADERS = {
   // invisible server-side: no route ran, no error was logged, and the console
   // said only "Failed to load resource".
   'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-  'access-control-allow-headers': 'Content-Type, Authorization, X-Admin-Passcode',
+  // Cache-Control / Pragma: fetch({ cache: 'no-store' }) may preflight with these.
+  // If they are missing here, the browser blocks the GET even though a plain
+  // navigation to the same URL succeeds (no CORS).
+  'access-control-allow-headers':
+    'Content-Type, Authorization, X-Admin-Passcode, Cache-Control, Pragma',
   // A browser is only allowed to read a response with a custom header on it if
   // the response opts in, so the leaderboard needs this to be readable at all.
-  'access-control-expose-headers': 'Content-Type',
+  'access-control-expose-headers': 'Content-Type, x-dlr-route',
   'access-control-max-age': '86400',
 }
 
