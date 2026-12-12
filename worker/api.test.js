@@ -35,10 +35,10 @@ const check = (name, condition, detail = '') => {
   }
 }
 
-const call = (env, path, { method = 'GET', body, token, cookie } = {}) => {
+const call = (env, path, { method = 'GET', body, token, cookie, headers: extraHeaders } = {}) => {
   // The version gate refuses any /api call without the protocol header, so every
   // test here sends it by default.
-  const headers = { 'x-dlr-protocol': '3' }
+  const headers = { 'x-dlr-protocol': '3', ...extraHeaders }
   if (body !== undefined) headers['content-type'] = 'application/json'
   if (token) headers.authorization = `Bearer ${token}`
   if (cookie) headers.cookie = cookie
@@ -667,6 +667,11 @@ console.log('the list proxy still works')
 
   const unknownList = await call(env, '/nope')
   check('an unknown list still 404s with the available ones', unknownList.status === 404)
+  check(
+    'an unknown list is not cached (avoids sticky browser 404s for new routes)',
+    unknownList.headers.get('cache-control') === 'no-store',
+    unknownList.headers.get('cache-control'),
+  )
   const payload = await unknownList.json()
   check('the list routes are still advertised', payload.available?.includes('challenge-list'))
   check('the GSL proxy is advertised', payload.available?.includes('gsl/levels'))
@@ -703,6 +708,20 @@ console.log('the Global Shitty List proxy forwards with CORS')
       'CORS is open for the Pages origin',
       response.headers.get('access-control-allow-origin') === '*',
       response.headers.get('access-control-allow-origin'),
+    )
+
+    const preflight = await call(env, '/gsl/levels?list=classic&limit=1&offset=0', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://gd-list-roulette.xyz',
+        'Access-Control-Request-Method': 'GET',
+      },
+    })
+    check('a browser preflight is answered', preflight.status === 204, String(preflight.status))
+    check(
+      'the preflight allows the live site Origin',
+      preflight.headers.get('access-control-allow-origin') === '*',
+      preflight.headers.get('access-control-allow-origin'),
     )
   } finally {
     globalThis.fetch = originalFetch
