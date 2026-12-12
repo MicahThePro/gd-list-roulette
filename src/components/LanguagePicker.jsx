@@ -1,5 +1,6 @@
 import { LANGUAGES, setLanguage } from '../i18n/i18n.js'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The language picker, at the bottom of the home screen.
@@ -24,12 +25,12 @@ export default function LanguagePicker() {
   const { language, t } = useTranslate()
 
   return (
-    <div className="language-picker">
-      <span className="language-picker-label" id="language-picker-label">
+    <div className={classes('language-picker')}>
+      <span className={classes('language-picker-label')} id="language-picker-label">
         {t('language.label')}
       </span>
       <div
-        className="language-picker-options"
+        className={classes('language-picker-options')}
         role="group"
         aria-labelledby="language-picker-label"
       >
@@ -39,7 +40,7 @@ export default function LanguagePicker() {
             type="button"
             lang={entry.id}
             className={
-              language === entry.id ? 'language-button language-button-active' : 'language-button'
+              language === entry.id ? classes('language-button language-button-active') : classes('language-button')
             }
             aria-pressed={language === entry.id}
             onClick={() => setLanguage(entry.id)}
@@ -48,7 +49,7 @@ export default function LanguagePicker() {
           </button>
         ))}
       </div>
-      <small className="language-picker-hint">{t('language.hint')}</small>
+      <small className={classes('language-picker-hint')}>{t('language.hint')}</small>
     </div>
   )
 }

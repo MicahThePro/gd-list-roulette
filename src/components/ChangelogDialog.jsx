@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CHANGELOG, LATEST_VERSION } from '../data/changelog'
 import { playableVersions, versionUrl } from '../data/versions'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The site history dialog. Opened from the main menu, and closable with Escape,
@@ -30,30 +31,30 @@ export default function ChangelogDialog({ isOpen, onClose }) {
   if (!isOpen) return null
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
+    <div className={classes('modal-backdrop')} onClick={onClose} role="presentation">
       <div
-        className="modal changelog"
+        className={classes('modal changelog')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="changelog-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="changelog-head">
+        <div className={classes('changelog-head')}>
           <div>
-            <p className="eyebrow">{t('changelog.eyebrow')}</p>
+            <p className={classes('eyebrow')}>{t('changelog.eyebrow')}</p>
             <h2 id="changelog-title">{t('changelog.title', { version: LATEST_VERSION })}</h2>
           </div>
           <button
             ref={closeRef}
             type="button"
-            className="secondary-button changelog-close"
+            className={classes('secondary-button changelog-close')}
             onClick={onClose}
           >
             {t('common.close')}
           </button>
         </div>
 
-        <div className="changelog-list">
+        <div className={classes('changelog-list')}>
           {CHANGELOG.map((release, index) => {
             /* Only a version with a frozen build gets a link. The current one has
                none on purpose: it is the page you are already on, so a link to it
@@ -66,13 +67,13 @@ export default function ChangelogDialog({ isOpen, onClose }) {
             const oldVersionUrl = hasBuild ? versionUrl(release.version) : null
 
             return (
-              <section key={release.id} className="changelog-entry">
-                <div className="changelog-entry-head">
-                  <span className="changelog-version">{release.version}</span>
-                  {isLive && <span className="changelog-new">{t('changelog.new')}</span>}
+              <section key={release.id} className={classes('changelog-entry')}>
+                <div className={classes('changelog-entry-head')}>
+                  <span className={classes('changelog-version')}>{release.version}</span>
+                  {isLive && <span className={classes('changelog-new')}>{t('changelog.new')}</span>}
                   {!isLive && hasBuild && (
                     <a
-                      className="changelog-play"
+                      className={classes('changelog-play')}
                       href={oldVersionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -81,18 +82,18 @@ export default function ChangelogDialog({ isOpen, onClose }) {
                     </a>
                   )}
                   {!isLive && !hasBuild && (
-                    <span className="changelog-play changelog-play-missing">{t('changelog.notAvailable')}</span>
+                    <span className={classes('changelog-play changelog-play-missing')}>{t('changelog.notAvailable')}</span>
                   )}
                 </div>
                 <h3>{release.title}</h3>
-                <p className="changelog-summary">{release.summary}</p>
+                <p className={classes('changelog-summary')}>{release.summary}</p>
                 <ul>
                   {release.changes.map((change) => (
                     <li key={change}>{change}</li>
                   ))}
                 </ul>
                 {oldVersionUrl && (
-                  <p className="changelog-play-note">
+                  <p className={classes('changelog-play-note')}>
                     {t('changelog.playNote', { version: release.version })}
                   </p>
                 )}
@@ -101,7 +102,7 @@ export default function ChangelogDialog({ isOpen, onClose }) {
           })}
         </div>
 
-        <p className="changelog-foot">
+        <p className={classes('changelog-foot')}>
           {t('changelog.foot')}
         </p>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PING_INTERVAL_MS, pingWorker } from '../services/pingService.js'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The signal symbol beside the site title.
@@ -95,13 +96,13 @@ const WorkerSignal = () => {
         : `${t('signal.connected', { ms: result.ms })}${result.status === 'slow' ? t('signal.slow') : ''}`
 
   return (
-    <span className={`worker-signal worker-signal-${result.status}`} title={label} aria-label={label} role="img">
-      <span className="worker-signal-bars">
+    <span className={classes(`worker-signal worker-signal-${result.status}`)} title={label} aria-label={label} role="img">
+      <span className={classes('worker-signal-bars')}>
         {BARS.map((bar) => (
           <span key={bar} className={bar <= fill ? 'lit' : ''} style={{ height: `${bar * 5 + 3}px` }} />
         ))}
       </span>
-      <span className="worker-signal-text">
+      <span className={classes('worker-signal-text')}>
         {result.status === 'none' ? t('signal.offline') : result.status === 'unknown' ? '...' : `${result.ms} ms`}
       </span>
     </span>

@@ -7,6 +7,7 @@ import PointercratePartsBadge from './PointercratePartsBadge'
 import { POINTERCRATE_PARTS } from '../services/pointercrateParts.js'
 import { useTranslate } from '../i18n/useTranslate.js'
 import { statusLabel } from '../utils/statusLabel.js'
+import { classes } from '../ui.js'
 
 /* The list filter, built from the same names the list loader gives a run.
  * These were retyped here and drifted once: this filter expected 'All Rated
@@ -244,16 +245,16 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
   }, [load])
 
   return (
-    <div className="global-board">
-      <div className="global-board-bar" ref={barRef}>
-        <div className="global-board-boards" role="tablist" aria-label={t('global.boardsAria')}>
+    <div className={classes('global-board')}>
+      <div className={classes('global-board-bar')} ref={barRef}>
+        <div className={classes('global-board-boards')} role="tablist" aria-label={t('global.boardsAria')}>
           {LEADERBOARD_BOARDS.map((entry) => (
             <button
               key={entry.id}
               type="button"
               role="tab"
               aria-selected={board === entry.id}
-              className={board === entry.id ? 'secondary-button small-button board-chip board-chip-active' : 'secondary-button small-button board-chip'}
+              className={board === entry.id ? classes('secondary-button small-button board-chip board-chip-active') : classes('secondary-button small-button board-chip')}
               onClick={() => setBoard(entry.id)}
             >
               {t(entry.labelKey ?? entry.id)}
@@ -261,8 +262,8 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
           ))}
         </div>
 
-        <label className="global-board-source">
-          <span className="visually-hidden">{t('board.filterByList')}</span>
+        <label className={classes('global-board-source')}>
+          <span className={classes('visually-hidden')}>{t('board.filterByList')}</span>
           <select value={source} onChange={(event) => handleSourceChange(event.target.value)}>
             {SOURCES.map((entry) => (
               <option key={entry.id} value={entry.id}>
@@ -290,10 +291,10 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
       </div>
 
       {source === LIST_SOURCES.POINTERCRATE && (
-        <div className="lb-part-filters" role="group" aria-label={t('board.filterByPointercrate')}>
+        <div className={classes('lb-part-filters')} role="group" aria-label={t('board.filterByPointercrate')}>
           <button
             type="button"
-            className={parts === '' ? 'lb-filter lb-filter-active' : 'lb-filter'}
+            className={parts === '' ? classes('lb-filter lb-filter-active') : classes('lb-filter')}
             aria-pressed={parts === ''}
             onClick={() => setParts('')}
           >
@@ -303,7 +304,7 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
             <button
               key={part.id}
               type="button"
-              className={parts === part.id ? 'lb-filter lb-filter-active' : 'lb-filter'}
+              className={parts === part.id ? classes('lb-filter lb-filter-active') : classes('lb-filter')}
               aria-pressed={parts === part.id}
               onClick={() => setParts(parts === part.id ? '' : part.id)}
             >
@@ -313,16 +314,16 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
         </div>
       )}
 
-      {error && <div className="validation-message">{error}</div>}
+      {error && <div className={classes('validation-message')}>{error}</div>}
 
       {/* Rows stay hidden until they belong to the filter on screen. `loaded`
           already disagrees with the selection the moment it changes, but the
           previous response was left painted underneath, so a fast click through
           the chips showed the last board for a moment under the new one. */}
-      {isLoading && <p className="global-board-message">{t('global.loading')}</p>}
+      {isLoading && <p className={classes('global-board-message')}>{t('global.loading')}</p>}
 
       {!isLoading && data && data.personal && (
-        <p className="lb-note">
+        <p className={classes('lb-note')}>
           {t('global.personalNoteRuns', {
             count: data.personal.runs,
             runs: data.personal.runs === 1 ? t('global.personalRunsOne') : t('global.personalRunsMany'),
@@ -333,30 +334,30 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
       )}
 
       {!isLoading && data && data.entries.length === 0 && !error && (
-        <p className="global-board-message">
+        <p className={classes('global-board-message')}>
           {t('global.empty')}
         </p>
       )}
 
-      <div className="lb-list">
+      <div className={classes('lb-list')}>
         {!isLoading && (data?.entries ?? []).map((entry) => {
           const isYou = user && entry.username === user.username
           return (
             <div
               key={`${entry.username}-${entry.runId}`}
-              className={isYou ? 'lb-row lb-row-you' : 'lb-row'}
+              className={isYou ? classes('lb-row lb-row-you') : classes('lb-row')}
             >
-              <span className="lb-rank">#{entry.rank}</span>
+              <span className={classes('lb-rank')}>#{entry.rank}</span>
               {/* The same button class the personal board uses. It was a span
                   here, so it inherited the pointer and did nothing with it.
                   The name is the player's profile. */}
               <button
                 type="button"
-                className="lb-main"
+                className={classes('lb-main')}
                 onClick={() => onOpenProfile?.(entry.username)}
                 aria-label={`Open @${entry.username}'s profile`}
               >
-                <span className="lb-top">
+                <span className={classes('lb-top')}>
                   {/* The display name is what the player chose to be known by, so
                       it leads. The @handle follows it because the two are not the
                       same thing and only one of them is editable: a display name
@@ -366,9 +367,9 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
                       the display name left no way to tell two players apart at
                       all. */}
                   <strong>{entry.displayName}</strong>
-                  <span className="lb-handle">@{entry.username}</span>
-                  {isYou && <em className="lb-you-tag">{t('global.you')}</em>}
-                  <span className="lb-sub">
+                  <span className={classes('lb-handle')}>@{entry.username}</span>
+                  {isYou && <em className={classes('lb-you-tag')}>{t('global.you')}</em>}
+                  <span className={classes('lb-sub')}>
                     {t('global.rowMeta', {
                       cleared: entry.passed,
                       played: entry.roundsPlayed,
@@ -377,7 +378,7 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
                     {entry.timedOut ? t('global.outOfTime') : ''} · {formatWhen(entry.createdAt)}
                   </span>
                 </span>
-                <span className="lb-sub">
+                <span className={classes('lb-sub')}>
                   {/* Masked at render, from the raw stored source. A run's source
                       is the list's identity string and is compared exactly on the
                       server, so it is never rewritten -- only what is printed. */}
@@ -387,7 +388,7 @@ export default function GlobalLeaderboard({ user, onOpenProfile }) {
                   {statusLabel(t, entry.status)}
                 </span>
               </button>
-              <strong className="lb-pct">{entry.score}%</strong>
+              <strong className={classes('lb-pct')}>{entry.score}%</strong>
             </div>
           )
         })}

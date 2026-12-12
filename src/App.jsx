@@ -20,7 +20,7 @@ import { getCustomRunLevel } from './services/customRunService'
 import { fetchAredlLevelDetails, fetchChallengeLevelDetails, fetchImpossibleLevelDetails, fetchList } from './services/listService'
 import { clampPercent, createRun, createLevelResult, countSkipReason, getElapsedLevelTimeMs, getRunElapsedMs, getNextTargetPercent, normalizePercentStep, pickNextLevel, summarizeResult } from './utils/roulette'
 import { SITE_NAME, LATEST_VERSION } from './data/changelog'
-import './App.css'
+import { classes } from './ui.js'
 
 const SCREEN = {
   HOME: 'home',
@@ -860,7 +860,7 @@ function App() {
   }, [auth.user, accountNonce])
 
   return (
-    <div className={previewUser ? 'app-shell preview-active' : 'app-shell'}>
+    <div className={previewUser ? classes('app-shell preview-active') : classes('app-shell')}>
       <PreviewBanner
         username={previewUser}
         onEnded={() => {
@@ -883,35 +883,31 @@ function App() {
           auth.refresh()
         }}
       />
-      <header className="topbar">
-        <div className="brand-wrap">
-          <span className="brand-mark" aria-label="GDLR">
+      <header className={classes('topbar')}>
+        <div className={classes('brand-wrap')}>
+          <span className={classes('brand-mark')} aria-label="GDLR">
             <span>GD</span>
             <span>LR</span>
           </span>
-          <div>
-            <strong>
+          <div className="min-w-0">
+            <strong className="block text-[1.05rem] font-semibold text-ink">
               {t('topbar.madeBy')}{' '}
               <a
                 href="https://gdbrowser.com/u/geometricalmike"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: 'white', textDecoration: 'none' }}
-                onMouseOver={(e) => e.target.style.textDecoration = 'underline'}
-                onMouseOut={(e) => e.target.style.textDecoration = 'none'}
+                className="text-ink no-underline hover:underline"
               >
                 GeometricalMike
               </a>
             </strong>
-            <small>
+            <small className="block text-[0.72rem] leading-snug text-ink-mute max-[380px]:break-anywhere">
               {t('topbar.dedicatedTo')}{' '}
               <a
                 href="https://gdbrowser.com/u/vortrox"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: 'white', textDecoration: 'none' }}
-                onMouseOver={(e) => e.target.style.textDecoration = 'underline'}
-                onMouseOut={(e) => e.target.style.textDecoration = 'none'}
+                className="text-ink-soft no-underline hover:underline"
               >
                 Vortrox
               </a>,{' '}
@@ -919,9 +915,7 @@ function App() {
                 href="https://gdbrowser.com/u/kingsammelot"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: 'white', textDecoration: 'none' }}
-                onMouseOver={(e) => e.target.style.textDecoration = 'underline'}
-                onMouseOut={(e) => e.target.style.textDecoration = 'none'}
+                className="text-ink-soft no-underline hover:underline"
               >
                 KingSammelot
               </a>, and{' '}
@@ -929,9 +923,7 @@ function App() {
                 href="https://gdbrowser.com/u/zoink"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: 'white', textDecoration: 'none' }}
-                onMouseOver={(e) => e.target.style.textDecoration = 'underline'}
-                onMouseOut={(e) => e.target.style.textDecoration = 'none'}
+                className="text-ink-soft no-underline hover:underline"
               >
                 Zoink
               </a>.
@@ -939,9 +931,9 @@ function App() {
           </div>
         </div>
 
-        <div className="topbar-actions">
+        <div className={classes('topbar-actions')}>
           <a
-            className="secondary-button small-button github-project-link"
+            className={classes('secondary-button small-button github-project-link')}
             href="https://github.com/MicahThePro/gd-list-roulette"
             target="_blank"
             rel="noopener noreferrer"
@@ -956,28 +948,28 @@ function App() {
           </a>
           <button
             type="button"
-            className="secondary-button small-button"
+            className={classes('secondary-button small-button')}
             onClick={openProfiles}
           >
             {t('topbar.profiles')}
           </button>
           <button
             type="button"
-            className="secondary-button small-button notification-button"
+            className={classes('secondary-button small-button notification-button')}
             onClick={openNotifications}
             disabled={!auth.user}
           >
             <span>{t('topbar.notifications')}</span>
             {notificationCount > 0 && (
-              <span className="notification-badge" aria-label={t('topbar.unreadNotifications', { count: notificationCount })}>
+              <span className={classes('notification-badge')} aria-label={t('topbar.unreadNotifications', { count: notificationCount })}>
                 {notificationCount > 99 ? '99+' : notificationCount}
               </span>
             )}
           </button>
           {screen === SCREEN.RESULTS && run && (
-            <div className="status-pill">
-              <span>{run.status}</span>
-              <strong>{currentStatus}</strong>
+            <div className={classes('status-pill')}>
+              <span className="text-[0.65rem] uppercase tracking-[0.12em] text-good">{run.status}</span>
+              <strong className="text-[1.05rem] font-semibold text-ink">{currentStatus}</strong>
             </div>
           )}
         </div>
@@ -985,12 +977,12 @@ function App() {
 
       {pendingRunNavigation && (
         <div
-          className="modal-backdrop"
+          className={classes('modal-backdrop')}
           role="presentation"
           onClick={() => setPendingRunNavigation(null)}
         >
           <div
-            className="modal run-navigation-dialog"
+            className={classes('modal run-navigation-dialog')}
             ref={runNavigationDialogRef}
             role="dialog"
             aria-modal="true"
@@ -1022,10 +1014,10 @@ function App() {
               })}
               {auth.user ? t('nav.signedInHint') : t('nav.signedOutHint')}
             </p>
-            <div className="modal-actions">
+            <div className={classes('modal-actions')}>
               <button
                 type="button"
-                className="secondary-button"
+                className={classes('secondary-button')}
                 onClick={() => setPendingRunNavigation(null)}
                 autoFocus
               >
@@ -1033,7 +1025,7 @@ function App() {
               </button>
               <button
                 type="button"
-                className="danger-button"
+                className={classes('danger-button')}
                 onClick={() => {
                   const destination = pendingRunNavigation
                   setPendingRunNavigation(null)
@@ -1046,7 +1038,7 @@ function App() {
               </button>
               <button
                 type="button"
-                className="primary-button"
+                className={classes('primary-button')}
                 onClick={() => {
                   const destination = pendingRunNavigation
                   setPendingRunNavigation(null)

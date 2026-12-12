@@ -7,6 +7,7 @@ import {
   updateAccountBadge,
 } from '../services/adminService'
 import { getBadgeTextColor } from '../utils/profileBadges'
+import { classes } from '../ui.js'
 
 const DEFAULT_COLOR = '#3b82f6'
 
@@ -107,9 +108,9 @@ export default function BadgeManagementTab({ passcode }) {
   }
 
   return (
-    <div className="admin-badges">
-      <div className="admin-badge-search">
-        <label className="admin-search">
+    <div className={classes('admin-badges')}>
+      <div className={classes('admin-badge-search')}>
+        <label className={classes('admin-search')}>
           Search users
           <input
             type="search"
@@ -120,21 +121,21 @@ export default function BadgeManagementTab({ passcode }) {
           />
         </label>
 
-        {error && <div className="validation-message">{error}</div>}
+        {error && <div className={classes('validation-message')}>{error}</div>}
         {isSearching && accounts.length === 0 ? (
-          <p className="global-board-message">Searching...</p>
+          <p className={classes('global-board-message')}>Searching...</p>
         ) : accounts.length === 0 ? (
-          <p className="global-board-message">{query ? `No user matches "${query}".` : 'No users yet.'}</p>
+          <p className={classes('global-board-message')}>{query ? `No user matches "${query}".` : 'No users yet.'}</p>
         ) : (
-          <div className="admin-account-list">
+          <div className={classes('admin-account-list')}>
             {accounts.map((account) => (
               <button
                 key={account.id}
                 type="button"
                 className={
                   selectedAccount?.id === account.id
-                    ? 'admin-account-row admin-account-row-active'
-                    : 'admin-account-row'
+                    ? classes('admin-account-row admin-account-row-active')
+                    : classes('admin-account-row')
                 }
                 onClick={() => {
                   resetForm()
@@ -144,26 +145,26 @@ export default function BadgeManagementTab({ passcode }) {
                 }}
               >
                 <strong>{account.displayName || account.username}</strong>
-                <span className="admin-account-username">@{account.username}</span>
+                <span className={classes('admin-account-username')}>@{account.username}</span>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <section className="admin-badge-detail" aria-label="Selected profile badges">
+      <section className={classes('admin-badge-detail')} aria-label="Selected profile badges">
         {!selectedAccount ? (
-          <p className="global-board-message">Choose a user to manage their profile badges.</p>
+          <p className={classes('global-board-message')}>Choose a user to manage their profile badges.</p>
         ) : (
           <>
-            <div className="admin-detail-head">
+            <div className={classes('admin-detail-head')}>
               <div>
                 <strong>{selectedAccount.displayName || selectedAccount.username}</strong>
                 <span>@{selectedAccount.username}</span>
               </div>
               <button
                 type="button"
-                className="lb-back"
+                className={classes('lb-back')}
                 onClick={() => {
                   setSelectedAccount(null)
                   setIsLoadingBadges(false)
@@ -174,14 +175,14 @@ export default function BadgeManagementTab({ passcode }) {
             </div>
 
             {isLoadingBadges ? (
-              <p className="global-board-message">Loading badges...</p>
+              <p className={classes('global-board-message')}>Loading badges...</p>
             ) : (
               <>
-                <div className="profile-badges" aria-label="Current profile badges">
+                <div className={classes('profile-badges')} aria-label="Current profile badges">
                   {badges.map((badge) => (
-                    <div className="admin-badge-item" key={badge.id ?? 'owner'}>
+                    <div className={classes('admin-badge-item')} key={badge.id ?? 'owner'}>
                       <span
-                        className="profile-badge"
+                        className={classes('profile-badge')}
                         style={{ backgroundColor: badge.color, color: getBadgeTextColor(badge.color) }}
                       >
                         {badge.text}
@@ -189,10 +190,10 @@ export default function BadgeManagementTab({ passcode }) {
                       {badge.isProtected ? (
                         <small>Permanent</small>
                       ) : (
-                        <div className="action-row">
+                        <div className={classes('action-row')}>
                           <button
                             type="button"
-                            className="secondary-button"
+                            className={classes('secondary-button')}
                             disabled={isSaving}
                             onClick={() => {
                               setEditingId(badge.id)
@@ -204,7 +205,7 @@ export default function BadgeManagementTab({ passcode }) {
                           </button>
                           <button
                             type="button"
-                            className="secondary-button"
+                            className={classes('secondary-button')}
                             disabled={isSaving}
                             onClick={() => handleDelete(badge)}
                           >
@@ -214,10 +215,10 @@ export default function BadgeManagementTab({ passcode }) {
                       )}
                     </div>
                   ))}
-                  {badges.length === 0 && <p className="settings-hint">This profile has no badges yet.</p>}
+                  {badges.length === 0 && <p className={classes('settings-hint')}>This profile has no badges yet.</p>}
                 </div>
 
-                <form className="admin-badge-form" onSubmit={handleSubmit}>
+                <form className={classes('admin-badge-form')} onSubmit={handleSubmit}>
                   <h3>{editingId === null ? 'Assign a badge' : 'Edit badge'}</h3>
                   <label>
                     Badge text
@@ -229,7 +230,7 @@ export default function BadgeManagementTab({ passcode }) {
                       required
                     />
                   </label>
-                  <label className="admin-badge-color-field">
+                  <label className={classes('admin-badge-color-field')}>
                     Badge color
                     <input
                       type="color"
@@ -239,17 +240,17 @@ export default function BadgeManagementTab({ passcode }) {
                     <span>{color.toUpperCase()}</span>
                   </label>
                   <span
-                    className="profile-badge admin-badge-preview"
+                    className={classes('profile-badge admin-badge-preview')}
                     style={{ backgroundColor: color, color: getBadgeTextColor(color) }}
                   >
                     {text.trim() || 'Badge preview'}
                   </span>
-                  <div className="action-row">
-                    <button type="submit" className="primary-button" disabled={isSaving}>
+                  <div className={classes('action-row')}>
+                    <button type="submit" className={classes('primary-button')} disabled={isSaving}>
                       {isSaving ? 'Saving...' : editingId === null ? 'Assign badge' : 'Save changes'}
                     </button>
                     {editingId !== null && (
-                      <button type="button" className="secondary-button" onClick={resetForm} disabled={isSaving}>
+                      <button type="button" className={classes('secondary-button')} onClick={resetForm} disabled={isSaving}>
                         Cancel
                       </button>
                     )}

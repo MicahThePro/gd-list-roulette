@@ -10,6 +10,7 @@ import {
   untrashRun,
 } from '../services/adminService'
 import { censorText } from '../utils/censor'
+import { classes } from '../ui.js'
 
 /* The two things a moderator does with an account, and the two ways they can go
    wrong. Issued and issued are worded so a glance at the screen says whether a
@@ -53,25 +54,25 @@ const AuditLog = ({ passcode }) => {
   }, [passcode])
 
   if (error) {
-    return <div className="validation-message">{error}</div>
+    return <div className={classes('validation-message')}>{error}</div>
   }
 
   if (entries.length === 0) {
-    return <p className="settings-hint">Nothing has been done from this panel yet.</p>
+    return <p className={classes('settings-hint')}>Nothing has been done from this panel yet.</p>
   }
 
   return (
-    <div className="admin-audit">
-      <p className="settings-hint">
+    <div className={classes('admin-audit')}>
+      <p className={classes('settings-hint')}>
         Every account deletion and every login code, newest first. So a leaked
         passcode leaves a trail rather than nothing.
       </p>
-      <ul className="admin-audit-list">
+      <ul className={classes('admin-audit-list')}>
         {entries.map((entry) => (
           <li key={entry.id}>
             <strong>{entry.action}</strong>
             {entry.targetName && <span> · {entry.targetName}</span>}
-            <span className="admin-audit-when">{formatWhen(entry.at)}</span>
+            <span className={classes('admin-audit-when')}>{formatWhen(entry.at)}</span>
           </li>
         ))}
       </ul>
@@ -230,18 +231,18 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
   }
 
   if (isLoading && !account) {
-    return <p className="global-board-message">Loading...</p>
+    return <p className={classes('global-board-message')}>Loading...</p>
   }
 
   if (!account) {
     return (
       <>
-        <div className="action-row">
-          <button type="button" className="secondary-button" onClick={onBack}>
+        <div className={classes('action-row')}>
+          <button type="button" className={classes('secondary-button')} onClick={onBack}>
             Back to accounts
           </button>
         </div>
-        {error && <div className="validation-message">{error}</div>}
+        {error && <div className={classes('validation-message')}>{error}</div>}
       </>
     )
   }
@@ -271,11 +272,11 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
 
   return (
     <>
-      <div className="admin-detail-head">
-        <button type="button" className="lb-back" onClick={onBack}>
+      <div className={classes('admin-detail-head')}>
+        <button type="button" className={classes('lb-back')} onClick={onBack}>
           &larr; Accounts
         </button>
-        <div className="lb-detail-title">
+        <div className={classes('lb-detail-title')}>
           <strong>{account.displayName || account.username}</strong>
           <span>
             @{account.username} · joined {formatWhen(account.createdAt)}
@@ -283,9 +284,9 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         </div>
       </div>
 
-      {error && <div className="validation-message">{error}</div>}
+      {error && <div className={classes('validation-message')}>{error}</div>}
 
-      <div className="admin-facts">
+      <div className={classes('admin-facts')}>
         {/* The live count, not the lifetime total. A trashed run is no longer a
             run on this account, and leaving it in the headline number is the
             same mistake as leaving it in the list. */}
@@ -296,9 +297,9 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         <span>Last seen<strong>{formatAgo(account.syncedAt)}</strong></span>
       </div>
 
-      <div className="admin-account-section">
+      <div className={classes('admin-account-section')}>
         <h3>Sign in as them</h3>
-        <p className="settings-hint">
+        <p className={classes('settings-hint')}>
           A code signs this browser in as {account.username} once. There is no
           password to see and none to change &mdash; passwords are stored as
           one-way hashes, so they cannot be read back by anybody. Open the code
@@ -308,8 +309,8 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         </p>
 
         {issuedCode ? (
-          <div className="admin-code-box">
-            <p className="settings-hint">
+          <div className={classes('admin-code-box')}>
+            <p className={classes('settings-hint')}>
               Copy this now. It is not stored anywhere readable and cannot be
               shown again &mdash; if you lose it, issue another.
             </p>
@@ -324,55 +325,55 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
                 and I are the same glyph in most fonts. Reading it off the screen
                 and typing it back is the one way a correct name becomes a wrong
                 one, so it is handed over as bytes instead. */}
-            <p className="settings-hint">
+            <p className={classes('settings-hint')}>
               This code is for <strong>@{account.username}</strong> only.
             </p>
-            <code className="admin-code">{issuedCode}</code>
-            <div className="action-row">
+            <code className={classes('admin-code')}>{issuedCode}</code>
+            <div className={classes('action-row')}>
               <button
                 type="button"
-                className="secondary-button"
+                className={classes('secondary-button')}
                 onClick={() => navigator.clipboard?.writeText(issuedCode)}
               >
                 Copy code
               </button>
               <button
                 type="button"
-                className="secondary-button"
+                className={classes('secondary-button')}
                 onClick={() => navigator.clipboard?.writeText(account.username)}
               >
                 Copy username
               </button>
-              <button type="button" className="secondary-button" onClick={handleRevoke} disabled={isWorking}>
+              <button type="button" className={classes('secondary-button')} onClick={handleRevoke} disabled={isWorking}>
                 Throw this code away
               </button>
             </div>
           </div>
         ) : (
-          <div className="action-row">
+          <div className={classes('action-row')}>
             <button
               type="button"
-              className="primary-button"
+              className={classes('primary-button')}
               onClick={handleIssue}
               disabled={isWorking || hasLiveCode}
             >
               {hasLiveCode ? 'A code is already out' : 'Issue a login code'}
             </button>
             {hasLiveCode && (
-              <button type="button" className="secondary-button" onClick={handleRevoke} disabled={isWorking}>
+              <button type="button" className={classes('secondary-button')} onClick={handleRevoke} disabled={isWorking}>
                 Revoke it
               </button>
             )}
           </div>
         )}
         {hasLiveCode && !issuedCode && (
-          <p className="settings-hint">
+          <p className={classes('settings-hint')}>
             A code was issued {formatAgo(account.loginCode.issuedAt)} and has not
             been used. It is not readable, so issuing a new one replaces it.
           </p>
         )}
         {account.loginCode?.usedAt && (
-          <p className="settings-hint">The last code was used {formatAgo(account.loginCode.usedAt)}.</p>
+          <p className={classes('settings-hint')}>The last code was used {formatAgo(account.loginCode.usedAt)}.</p>
         )}
 
         {/* The code page link, carrying the name with it. This panel already holds
@@ -381,7 +382,7 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
             account name turns into "that code was issued for somebody else".
             1, l and I are the same glyph in most fonts; the link cannot be misread. */}
         {redeemUrl && (
-          <p className="settings-hint">
+          <p className={classes('settings-hint')}>
             Then open{' '}
             <a
               href={`${redeemUrl}?username=${encodeURIComponent(account.username)}`}
@@ -397,27 +398,27 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         )}
       </div>
 
-      <div className="admin-account-section">
+      <div className={classes('admin-account-section')}>
         <h3>Their browser data</h3>
         {!account.syncedAt ? (
-          <p className="settings-hint">
+          <p className={classes('settings-hint')}>
             This account has not uploaded a copy of their browser. The runs
             listed above come from the account itself, not from here, so they are
             the same on every device they sign in on.
           </p>
         ) : (
           <>
-            <p className="settings-hint">
+            <p className={classes('settings-hint')}>
               A copy of the history and settings held in their browser, uploaded
               {formatAgo(account.syncedAt)}. This is a mirror: it is only as
               current as the last time they loaded the site.
             </p>
             {history.length === 0 ? (
-              <p className="settings-hint">No runs recorded.</p>
+              <p className={classes('settings-hint')}>No runs recorded.</p>
             ) : (
-              <div className="admin-data-list">
+              <div className={classes('admin-data-list')}>
                 {history.map((entry) => (
-                  <div key={entry.id} className="admin-data-row">
+                  <div key={entry.id} className={classes('admin-data-row')}>
                     <strong>{entry.score}%</strong>
                     <span>{censorText(entry.source)}</span>
                     <span>{entry.status}</span>
@@ -428,7 +429,7 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
               </div>
             )}
             {data.settings && (
-              <p className="settings-hint">
+              <p className={classes('settings-hint')}>
                 Settings: {Object.entries(data.settings).map(([key, value]) => `${key}=${String(value)}`).join(', ')}
               </p>
             )}
@@ -436,9 +437,9 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         )}
       </div>
 
-      <div className="admin-account-section">
+      <div className={classes('admin-account-section')}>
         <h3>All their runs</h3>
-        <p className="settings-hint">
+        <p className={classes('settings-hint')}>
           Every run saved to this account, whether or not it was ever sent for
           review, newest first. Trashing takes one out of this list entirely: off
           the global leaderboard, out of their own runs, and out of the queue. The
@@ -446,15 +447,15 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         </p>
 
         {liveRuns.length === 0 ? (
-          <p className="settings-hint">
+          <p className={classes('settings-hint')}>
             {trashedCount > 0
               ? 'Nothing left on this account. Everything saved to it has been trashed, and the trashed runs are below.'
               : 'This account has no saved runs. Runs reach an account when the player signs in on the results screen and keeps the run they just finished.'}
           </p>
         ) : (
-          <div className="admin-data-list">
+          <div className={classes('admin-data-list')}>
             {liveRuns.map((run) => (
-              <div key={run.id} className="admin-data-row">
+              <div key={run.id} className={classes('admin-data-row')}>
                 <strong>{run.score}%</strong>
                 <span>{censorText(run.source)}</span>
                 <span>{run.passed} passed &middot; {run.roundsPlayed} levels</span>
@@ -464,7 +465,7 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
                 <span>{formatWhen(run.createdAt)}</span>
                 <button
                   type="button"
-                  className="secondary-button small-button"
+                  className={classes('secondary-button small-button')}
                   onClick={() => {
                     setTrashRunId(run.id)
                     setTrashReason('')
@@ -483,8 +484,8 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
             next to that run and there is never a question of which one it refers
             to. */}
         {trashRunId !== null && (
-          <div className="admin-trash-box">
-            <label className="admin-note">
+          <div className={classes('admin-trash-box')}>
+            <label className={classes('admin-note')}>
               Why are you trashing this run? (optional, goes in the log)
               <input
                 value={trashReason}
@@ -493,10 +494,10 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
                 autoComplete="off"
               />
             </label>
-            <div className="action-row">
+            <div className={classes('action-row')}>
               <button
                 type="button"
-                className="primary-button"
+                className={classes('primary-button')}
                 onClick={() => {
                   const run = liveRuns.find((entry) => entry.id === trashRunId)
                   setTrashRunId(null)
@@ -508,7 +509,7 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
               </button>
               <button
                 type="button"
-                className="secondary-button"
+                className={classes('secondary-button')}
                 onClick={() => setTrashRunId(null)}
                 disabled={busyRunId !== null}
               >
@@ -527,12 +528,12 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
           shows no heading and no empty state, and one with something trashed does
           not make it the first thing on screen. */}
       {trashedCount > 0 && (
-        <div className="admin-account-section">
-          <div className="admin-trash-head">
+        <div className={classes('admin-account-section')}>
+          <div className={classes('admin-trash-head')}>
             <h3>Trashed</h3>
             <button
               type="button"
-              className="secondary-button small-button"
+              className={classes('secondary-button small-button')}
               onClick={() => setShowTrashed((value) => !value)}
               aria-expanded={showTrashed}
             >
@@ -541,28 +542,28 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
           </div>
 
           {!showTrashed ? (
-            <p className="settings-hint">
+            <p className={classes('settings-hint')}>
               {trashedCount} run{trashedCount === 1 ? '' : 's'} trashed. These are off the
               leaderboard and out of this player&rsquo;s runs.
             </p>
           ) : (
             <>
-              <p className="settings-hint">
+              <p className={classes('settings-hint')}>
                 Putting one back restores it everywhere at once, with the statistics and the
                 leaderboard rank it had before.
               </p>
-              <div className="admin-data-list">
+              <div className={classes('admin-data-list')}>
                 {trashedRuns.map((run) => (
-                  <div key={run.id} className="admin-data-row admin-data-row-trashed">
+                  <div key={run.id} className={classes('admin-data-row admin-data-row-trashed')}>
                     <strong>{run.score}%</strong>
                     <span>{censorText(run.source)}</span>
                     <span>{run.passed} passed &middot; {run.roundsPlayed} levels</span>
-                    <em className="admin-trash-flag">
+                    <em className={classes('admin-trash-flag')}>
                       Trashed{run.trashedAt ? ` ${formatAgo(run.trashedAt)}` : ''}
                     </em>
                     <button
                       type="button"
-                      className="secondary-button small-button"
+                      className={classes('secondary-button small-button')}
                       onClick={() => handleUntrash(run)}
                       disabled={busyRunId === run.id}
                     >
@@ -576,14 +577,14 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
         </div>
       )}
 
-      <div className="admin-account-section admin-danger-zone">
+      <div className={classes('admin-account-section admin-danger-zone')}>
         <h3>Delete this account</h3>
-        <p className="settings-hint">
+        <p className={classes('settings-hint')}>
           Removes {account.username} and everything attached: their runs, any
           submissions still in the queue, their sessions, the data mirrored above
           and any login code. This cannot be undone.
         </p>
-        <label className="admin-note">
+        <label className={classes('admin-note')}>
           Type {account.username} to confirm
           <input
             value={deleteConfirm}
@@ -592,10 +593,10 @@ const AccountDetail = ({ passcode, accountId, redeemUrl, onBack, onChanged }) =>
             spellCheck="false"
           />
         </label>
-        <div className="action-row">
+        <div className={classes('action-row')}>
           <button
             type="button"
-            className="secondary-button"
+            className={classes('secondary-button')}
             onClick={handleDelete}
             disabled={!canDelete || isWorking}
           >
@@ -652,11 +653,11 @@ export default function AccountsTab({ passcode, redeemUrl }) {
   if (showLog) {
     return (
       <>
-        <div className="admin-detail-head">
-          <button type="button" className="lb-back" onClick={() => setShowLog(false)}>
+        <div className={classes('admin-detail-head')}>
+          <button type="button" className={classes('lb-back')} onClick={() => setShowLog(false)}>
             &larr; Accounts
           </button>
-          <div className="lb-detail-title">
+          <div className={classes('lb-detail-title')}>
             <strong>Activity log</strong>
             <span>What has been done from this panel</span>
           </div>
@@ -691,8 +692,8 @@ export default function AccountsTab({ passcode, redeemUrl }) {
   }
 
   return (
-    <div className="admin-accounts">
-      <label className="admin-search">
+    <div className={classes('admin-accounts')}>
+      <label className={classes('admin-search')}>
         Search accounts
         <input
           type="search"
@@ -703,33 +704,33 @@ export default function AccountsTab({ passcode, redeemUrl }) {
         />
       </label>
 
-      {error && <div className="validation-message">{error}</div>}
+      {error && <div className={classes('validation-message')}>{error}</div>}
 
       {isLoading && accounts.length === 0 ? (
-        <p className="global-board-message">Loading...</p>
+        <p className={classes('global-board-message')}>Loading...</p>
       ) : accounts.length === 0 ? (
-        <p className="global-board-message">
+        <p className={classes('global-board-message')}>
           {query ? `No account matches "${query}".` : 'No accounts yet.'}
         </p>
       ) : (
-        <div className="admin-account-list">
+        <div className={classes('admin-account-list')}>
           {accounts.map((account) => (
             <button
               key={account.id}
               type="button"
-              className="admin-account-row"
+              className={classes('admin-account-row')}
               onClick={() => openAccount(account)}
             >
               <strong>{account.displayName || account.username}</strong>
-              <span className="admin-account-username">@{account.username}</span>
-              <span className="admin-account-stats">
+              <span className={classes('admin-account-username')}>@{account.username}</span>
+              <span className={classes('admin-account-stats')}>
                 {/* Live runs, for the same reason as the detail panel's headline:
                     a trashed run is not a run on the account any more. */}
                 {account.visibleRunCount} runs · {account.submissionCount} submitted
                 {account.pendingCount > 0 && ` · ${account.pendingCount} waiting`}
                 {account.trashedCount > 0 && ` · ${account.trashedCount} trashed`}
               </span>
-              <span className="admin-account-when">
+              <span className={classes('admin-account-when')}>
                 {account.syncedAt ? `data ${formatAgo(account.syncedAt)}` : 'no data uploaded'}
               </span>
             </button>
@@ -737,14 +738,14 @@ export default function AccountsTab({ passcode, redeemUrl }) {
         </div>
       )}
 
-      <div className="action-row">
-        <button type="button" className="secondary-button" onClick={() => setShowLog(true)}>
+      <div className={classes('action-row')}>
+        <button type="button" className={classes('secondary-button')} onClick={() => setShowLog(true)}>
           Activity log
         </button>
       </div>
 
       {redeemUrl && (
-        <p className="settings-hint">
+        <p className={classes('settings-hint')}>
           Issue a code on an account above, then open{' '}
           <a href={redeemUrl} target="_blank" rel="noopener noreferrer">
             the code page

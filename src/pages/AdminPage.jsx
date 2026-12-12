@@ -7,6 +7,7 @@ import { PLAYABLE, getHostLabel } from '../utils/videoFile'
 import AccountsTab from '../components/AccountsTab'
 import BadgeManagementTab from '../components/BadgeManagementTab'
 import { formatWait, useCountdown } from '../hooks/useCountdown'
+import { classes } from '../ui.js'
 
 const FILTERS = [
   { id: 'pending', label: 'Waiting' },
@@ -77,7 +78,7 @@ const StatsTab = ({ passcode }) => {
   }, [passcode])
 
   if (error) {
-    return <div className="validation-message">{error}</div>
+    return <div className={classes('validation-message')}>{error}</div>
   }
 
   const cards = [
@@ -92,8 +93,8 @@ const StatsTab = ({ passcode }) => {
   ]
 
   return (
-    <div className="admin-detail">
-      <div className="admin-facts">
+    <div className={classes('admin-detail')}>
+      <div className={classes('admin-facts')}>
         {cards.map((card) => (
           <span key={card.label}>
             {card.label}
@@ -102,9 +103,9 @@ const StatsTab = ({ passcode }) => {
         ))}
       </div>
 
-      <div className="admin-account-section">
+      <div className={classes('admin-account-section')}>
         <h3>Highest recorded social numbers</h3>
-        <div className="admin-facts">
+        <div className={classes('admin-facts')}>
           <span>
             Most followed player
             <strong>{stats.mostFollowedUser || 'n/a'}</strong>
@@ -116,13 +117,13 @@ const StatsTab = ({ passcode }) => {
         </div>
       </div>
 
-      <div className="admin-account-section">
+      <div className={classes('admin-account-section')}>
         <h3>Checklist-compatible milestones</h3>
-        <p className="settings-hint">
+        <p className={classes('settings-hint')}>
           These are the numbers we can calculate from the site and worker data already present in the app.
           They are limited to values that can be derived from accounts, follows, notifications, runs, and approved submissions.
         </p>
-        <ul className="admin-audit-list">
+        <ul className={classes('admin-audit-list')}>
           <li><strong>Accounts:</strong> {stats.totalAccounts ?? 0}</li>
           <li><strong>Follow links created:</strong> {stats.totalFollows ?? 0}</li>
           <li><strong>Accepted public runs:</strong> {stats.totalApprovedRuns ?? 0}</li>
@@ -280,9 +281,9 @@ export default function AdminPage({ onExit }) {
 
   if (!isUnlocked) {
     return (
-      <main className="page-shell admin-page">
-        <section className="panel admin-gate">
-          <p className="eyebrow">Moderation</p>
+      <main className={classes('page-shell admin-page')}>
+        <section className={classes('panel admin-gate')}>
+          <p className={classes('eyebrow')}>Moderation</p>
           <h2>Passcode</h2>
           <form onSubmit={handleUnlock}>
             <label>
@@ -297,7 +298,7 @@ export default function AdminPage({ onExit }) {
                 }}
               />
             </label>
-            <label className="admin-remember">
+            <label className={classes('admin-remember')}>
               <input
                 type="checkbox"
                 checked={remember}
@@ -306,7 +307,7 @@ export default function AdminPage({ onExit }) {
               Keep me signed in on this browser
             </label>
             {error && (
-              <div className="validation-message">
+              <div className={classes('validation-message')}>
                 {error}
                 {/* The wait is shown counting down rather than as a fixed sentence,
                     because the escalating ladder can end at half an hour and somebody
@@ -320,11 +321,11 @@ export default function AdminPage({ onExit }) {
                 )}
               </div>
             )}
-            <div className="action-row">
-              <button type="submit" className="primary-button" disabled={isLoading}>
+            <div className={classes('action-row')}>
+              <button type="submit" className={classes('primary-button')} disabled={isLoading}>
                 {isLoading ? 'Checking...' : 'Unlock'}
               </button>
-              <button type="button" className="secondary-button" onClick={onExit}>
+              <button type="button" className={classes('secondary-button')} onClick={onExit}>
                 Back to the site
               </button>
             </div>
@@ -335,29 +336,29 @@ export default function AdminPage({ onExit }) {
   }
 
   return (
-    <main className="page-shell admin-page">
-      <section className="panel admin-panel">
-        <header className="board-page-bar">
+    <main className={classes('page-shell admin-page')}>
+      <section className={classes('panel admin-panel')}>
+        <header className={classes('board-page-bar')}>
           <div>
-            <p className="eyebrow">Moderation</p>
+            <p className={classes('eyebrow')}>Moderation</p>
             <h2>{section === 'queue' ? 'Submissions' : SECTIONS.find((entry) => entry.id === section)?.label}</h2>
           </div>
-          <button type="button" className="secondary-button" onClick={handleSignOut}>
+          <button type="button" className={classes('secondary-button')} onClick={handleSignOut}>
             Lock
           </button>
-          <button type="button" className="secondary-button" onClick={onExit}>
+          <button type="button" className={classes('secondary-button')} onClick={onExit}>
             Back to the site
           </button>
         </header>
 
-        <div className="board-view-tabs" role="tablist" aria-label="Panel section">
+        <div className={classes('board-view-tabs')} role="tablist" aria-label="Panel section">
           {SECTIONS.map((entry) => (
             <button
               key={entry.id}
               type="button"
               role="tab"
               aria-selected={section === entry.id}
-              className={section === entry.id ? 'board-view-tab board-view-tab-active' : 'board-view-tab'}
+              className={section === entry.id ? classes('board-view-tab board-view-tab-active') : classes('board-view-tab')}
               onClick={() => setSection(entry.id)}
             >
               {entry.label}
@@ -366,7 +367,7 @@ export default function AdminPage({ onExit }) {
         </div>
 
         {section === 'accounts' ? (
-          <div className="admin-detail">
+          <div className={classes('admin-detail')}>
             <AccountsTab passcode={passcode} redeemUrl={redeemUrl} />
           </div>
         ) : section === 'badges' ? (
@@ -375,14 +376,14 @@ export default function AdminPage({ onExit }) {
           <StatsTab passcode={passcode} />
         ) : (
           <>
-            <div className="board-view-tabs" role="tablist" aria-label="Queue">
+            <div className={classes('board-view-tabs')} role="tablist" aria-label="Queue">
               {FILTERS.map((entry) => (
                 <button
                   key={entry.id}
                   type="button"
                   role="tab"
                   aria-selected={filter === entry.id}
-                  className={filter === entry.id ? 'board-view-tab board-view-tab-active' : 'board-view-tab'}
+                  className={filter === entry.id ? classes('board-view-tab board-view-tab-active') : classes('board-view-tab')}
                   onClick={() => setFilter(entry.id)}
                 >
                   {entry.label}
@@ -390,43 +391,43 @@ export default function AdminPage({ onExit }) {
               ))}
             </div>
 
-        {error && <div className="validation-message">{error}</div>}
+        {error && <div className={classes('validation-message')}>{error}</div>}
 
-        <div className="admin-body">
-          <div className="admin-queue">
-            {isLoading && <p className="global-board-message">Loading...</p>}
+        <div className={classes('admin-body')}>
+          <div className={classes('admin-queue')}>
+            {isLoading && <p className={classes('global-board-message')}>Loading...</p>}
             {!isLoading && submissions.length === 0 && (
-              <p className="global-board-message">Nothing here.</p>
+              <p className={classes('global-board-message')}>Nothing here.</p>
             )}
             {submissions.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
-                className={selected?.id === entry.id ? 'admin-queue-row admin-queue-row-active' : 'admin-queue-row'}
+                className={selected?.id === entry.id ? classes('admin-queue-row admin-queue-row-active') : classes('admin-queue-row')}
                 onClick={() => setSelected(entry)}
               >
                 <strong>{entry.displayName}</strong>
                 <small>
                   {entry.score}% · {censorText(entry.source)} · {formatWhen(entry.createdAt)}
                 </small>
-                <em className={`lb-sub admin-status-${entry.status}`}>{entry.status}</em>
+                <em className={classes(`lb-sub admin-status-${entry.status}`)}>{entry.status}</em>
               </button>
             ))}
           </div>
 
-          <div className="admin-detail">
+          <div className={classes('admin-detail')}>
             {!selected ? (
-              <p className="global-board-message">Pick a submission to review it.</p>
+              <p className={classes('global-board-message')}>Pick a submission to review it.</p>
             ) : (
               <>
-                <div className="admin-detail-head">
+                <div className={classes('admin-detail-head')}>
                   <h3>{selected.displayName}</h3>
-                  <p className="lb-sub">
+                  <p className={classes('lb-sub')}>
                     @{selected.username} · {censorText(selected.source)} · submitted {formatWhen(selected.createdAt)}
                   </p>
                 </div>
 
-                <div className="admin-facts">
+                <div className={classes('admin-facts')}>
                   <span>Reached<strong>{selected.score}%</strong></span>
                   <span>Cleared<strong>{selected.passed}</strong></span>
                   <span>Played<strong>{selected.roundsPlayed}</strong></span>
@@ -444,8 +445,8 @@ export default function AdminPage({ onExit }) {
                   </span>
                 </div>
 
-                <div className="admin-video-box">
-                  <p className="settings-hint">
+                <div className={classes('admin-video-box')}>
+                  <p className={classes('settings-hint')}>
                     The video is on the player&rsquo;s own host, so this is a link rather than a
                     file. Open it, watch the whole run, and compare it against the rounds below.
                   </p>
@@ -454,7 +455,7 @@ export default function AdminPage({ onExit }) {
                       turned into an <iframe>: a page the site does not control
                       cannot be safely framed. */}
                   <a
-                    className="admin-video-link"
+                    className={classes('admin-video-link')}
                     href={selected.videoUrl}
                     target="_blank"
                     rel="noopener noreferrer external nofollow"
@@ -463,11 +464,11 @@ export default function AdminPage({ onExit }) {
                     <small>{getHostLabel(selected.videoUrl)}</small>
                   </a>
                   {selected.note && (
-                    <p className="settings-hint">
+                    <p className={classes('settings-hint')}>
                       From the player: {selected.note}
                     </p>
                   )}
-                  <p className="settings-hint">
+                  <p className={classes('settings-hint')}>
                     File type given: {selected.container.toUpperCase()}.
                     {PLAYABLE.has(selected.container)
                       ? ' That opens inline in most browsers.'
@@ -475,17 +476,17 @@ export default function AdminPage({ onExit }) {
                   </p>
                 </div>
 
-                <details className="admin-rounds">
+                <details className={classes('admin-rounds')}>
                   <summary>Rounds ({selected.rounds.length})</summary>
-                  <div className="lb-list">
+                  <div className={classes('lb-list')}>
                     {selected.rounds.map((round, index) => (
-                      <div key={`${round.name}-${index}`} className="lb-row">
-                        <span className="lb-rank">#{index + 1}</span>
-                        <span className="lb-main">
-                          <span className="lb-top">
+                      <div key={`${round.name}-${index}`} className={classes('lb-row')}>
+                        <span className={classes('lb-rank')}>#{index + 1}</span>
+                        <span className={classes('lb-main')}>
+                          <span className={classes('lb-top')}>
                             <strong>{censorText(round.name)}</strong>
                           </span>
-                          <span className="lb-sub">
+                          <span className={classes('lb-sub')}>
                             {round.result === 'success'
                               ? `${round.achieved}% hit`
                               : round.result === 'skipped'
@@ -503,15 +504,15 @@ export default function AdminPage({ onExit }) {
                   </div>
                 </details>
 
-                <label className="admin-note">
+                <label className={classes('admin-note')}>
                   Note for the player
                   <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} />
                 </label>
 
-                <div className="action-row">
+                <div className={classes('action-row')}>
                   <button
                     type="button"
-                    className="primary-button"
+                    className={classes('primary-button')}
                     onClick={() => decide('approve')}
                     disabled={selected.status === 'approved'}
                   >
@@ -519,13 +520,13 @@ export default function AdminPage({ onExit }) {
                   </button>
                   <button
                     type="button"
-                    className="secondary-button"
+                    className={classes('secondary-button')}
                     onClick={() => decide('reject')}
                     disabled={selected.status === 'rejected'}
                   >
                     Reject
                   </button>
-                  <button type="button" className="secondary-button" onClick={() => decide('delete')}>
+                  <button type="button" className={classes('secondary-button')} onClick={() => decide('delete')}>
                     Delete run
                   </button>
                 </div>

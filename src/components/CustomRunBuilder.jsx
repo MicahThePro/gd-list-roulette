@@ -12,6 +12,7 @@ import {
 import { createCustomRun } from '../services/customRunService'
 import { censorText } from '../utils/censor'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 const SOURCE_OPTIONS = [
   { id: 'pointercrate', name: LIST_SOURCES.POINTERCRATE },
@@ -219,46 +220,46 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
   }
 
   return (
-    <div className="modal-backdrop custom-run-backdrop" role="presentation" onClick={onClose}>
+    <div className={classes('modal-backdrop custom-run-backdrop')} role="presentation" onClick={onClose}>
       <section
-        className="modal custom-run-builder"
+        className={classes('modal custom-run-builder')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="custom-run-builder-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="custom-run-builder-head">
+        <header className={classes('custom-run-builder-head')}>
           <div>
-            <p className="eyebrow">{t('custom.eyebrow')}</p>
+            <p className={classes('eyebrow')}>{t('custom.eyebrow')}</p>
             <h2 id="custom-run-builder-title">{t('builder.title')}</h2>
             <p>{t('builder.signedInAs', { username: user.username })}</p>
           </div>
-          <button type="button" className="secondary-button small-button" onClick={onClose}>
+          <button type="button" className={classes('secondary-button small-button')} onClick={onClose}>
             {t('common.close')}
           </button>
         </header>
 
         {createdUrl ? (
-          <div className="custom-run-share">
+          <div className={classes('custom-run-share')}>
             <h3>{t('builder.ready')}</h3>
             <p>{t('builder.readyHint')}</p>
             <label>
               {t('builder.challengeLink')}
               <input readOnly value={createdUrl} onFocus={(event) => event.target.select()} />
             </label>
-            {message && <p className="export-status" role="status">{message}</p>}
-            <div className="action-row">
-              <button type="button" className="primary-button" onClick={copyLink}>{t('builder.copyLink')}</button>
-              <button type="button" className="secondary-button" onClick={() => onOpenRun(createdUrl)}>
+            {message && <p className={classes('export-status')} role="status">{message}</p>}
+            <div className={classes('action-row')}>
+              <button type="button" className={classes('primary-button')} onClick={copyLink}>{t('builder.copyLink')}</button>
+              <button type="button" className={classes('secondary-button')} onClick={() => onOpenRun(createdUrl)}>
                 {t('builder.openChallenge')}
               </button>
             </div>
           </div>
         ) : (
-          <div className="custom-run-builder-body">
-            <div className="custom-run-columns">
-              <div className="custom-run-editor">
-                <label className="settings-field">
+          <div className={classes('custom-run-builder-body')}>
+            <div className={classes('custom-run-columns')}>
+              <div className={classes('custom-run-editor')}>
+                <label className={classes('settings-field')}>
                   {t('builder.listSource')}
                   <select value={source} onChange={(event) => changeSource(event.target.value)}>
                     {SOURCE_OPTIONS.map((option) => (
@@ -267,8 +268,8 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                   </select>
                 </label>
 
-                <div className="custom-run-rank-field">
-                  <label className="settings-field" htmlFor="custom-run-rank">
+                <div className={classes('custom-run-rank-field')}>
+                  <label className={classes('settings-field')} htmlFor="custom-run-rank">
                     {t('builder.addByRank')}
                     <input
                       id="custom-run-rank"
@@ -281,14 +282,14 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                       placeholder={isLoadingLevels ? t('builder.loadingList') : t('builder.enterRank')}
                     />
                   </label>
-                  {isLoadingLevels && <p className="settings-hint">{t('builder.loadingRanks')}</p>}
-                  {sourceError && <p className="validation-message" role="alert">{sourceError}</p>}
+                  {isLoadingLevels && <p className={classes('settings-hint')}>{t('builder.loadingRanks')}</p>}
+                  {sourceError && <p className={classes('validation-message')} role="alert">{sourceError}</p>}
                   {preview && (
-                    <div className="custom-run-preview">
+                    <div className={classes('custom-run-preview')}>
                       {preview.thumbnail ? (
                         <img src={preview.thumbnail} alt="" loading="lazy" />
                       ) : (
-                        <div className="custom-run-preview-placeholder">{t('builder.thumbUnavailable')}</div>
+                        <div className={classes('custom-run-preview-placeholder')}>{t('builder.thumbUnavailable')}</div>
                       )}
                       <div>
                         <strong>{censorText(preview.name)}</strong>
@@ -302,13 +303,13 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                       </div>
                     </div>
                   )}
-                  {isLoadingPreview && <p className="settings-hint">{t('builder.loadingDetails')}</p>}
+                  {isLoadingPreview && <p className={classes('settings-hint')}>{t('builder.loadingDetails')}</p>}
                   {rankDraft && !preview && !isLoadingLevels && (
-                    <p className="settings-hint">{t('builder.noLevelAtRank')}</p>
+                    <p className={classes('settings-hint')}>{t('builder.noLevelAtRank')}</p>
                   )}
                   <button
                     type="button"
-                    className="secondary-button"
+                    className={classes('secondary-button')}
                     onClick={addLevel}
                     disabled={!preview || isLoadingPreview || levels.length >= maximumLevels}
                   >
@@ -316,9 +317,9 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                   </button>
                 </div>
 
-                <div className="custom-run-rules">
+                <div className={classes('custom-run-rules')}>
                   <h3>{t('builder.rulesHeading')}</h3>
-                  <label className="settings-field">
+                  <label className={classes('settings-field')}>
                     {t('settings.percentIncrement')}
                     <input
                       type="number"
@@ -330,23 +331,23 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                     />
                     <small>{t('builder.maxLevels', { count: maximumLevels })}</small>
                   </label>
-                  <label className="settings-toggle-row">
+                  <label className={classes('settings-toggle-row')}>
                     <input type="checkbox" checked={allowSkip} onChange={(event) => setAllowSkip(event.target.checked)} />
                     <span><strong>{t('settings.allowSkipping')}</strong></span>
                   </label>
-                  <label className="settings-field">
+                  <label className={classes('settings-field')}>
                     {t('builder.timeLimitPerLevel')}
                     <input type="number" min="0" max="10080" value={levelTimeLimitMinutes} onChange={(event) => setLevelTimeLimitMinutes(Number(event.target.value))} />
                   </label>
-                  <label className="settings-field">
+                  <label className={classes('settings-field')}>
                     {t('builder.timeLimitTotal')}
                     <input type="number" min="0" max="10080" value={totalTimeLimitMinutes} onChange={(event) => setTotalTimeLimitMinutes(Number(event.target.value))} />
                   </label>
                 </div>
               </div>
 
-              <div className="custom-run-order">
-                <div className="custom-run-order-head">
+              <div className={classes('custom-run-order')}>
+                <div className={classes('custom-run-order-head')}>
                   <div>
                     <h3>{t('builder.orderHeading')}</h3>
                     <p>{t('builder.levelsAdded', { count: levels.length, max: maximumLevels })}</p>
@@ -366,20 +367,20 @@ export default function CustomRunBuilder({ user, onClose, onOpenRun }) {
                     ))}
                   </ol>
                 ) : (
-                  <p className="settings-note">{t('builder.orderEmpty')}</p>
+                  <p className={classes('settings-note')}>{t('builder.orderEmpty')}</p>
                 )}
-                <p className="settings-hint">
+                <p className={classes('settings-hint')}>
                   {t('builder.orderHint', { step: percentStep })}
                 </p>
               </div>
             </div>
 
-            {message && <p className="validation-message" role="alert">{message}</p>}
-            <div className="action-row custom-run-builder-actions">
-              <button type="button" className="secondary-button" onClick={onClose}>{t('common.cancel')}</button>
+            {message && <p className={classes('validation-message')} role="alert">{message}</p>}
+            <div className={classes('action-row custom-run-builder-actions')}>
+              <button type="button" className={classes('secondary-button')} onClick={onClose}>{t('common.cancel')}</button>
               <button
                 type="button"
-                className="primary-button"
+                className={classes('primary-button')}
                 onClick={handleCreate}
                 disabled={isCreating || levels.length === 0 || levels.length > maximumLevels}
               >

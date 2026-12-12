@@ -4,6 +4,7 @@ import { markSubmitted } from '../utils/submittedRuns'
 import { CONTAINERS, SUGGESTED_HOSTS, getHostLabel, normalizeContainer, normalizeVideoUrl } from '../utils/videoFile'
 import { useTranslate } from '../i18n/useTranslate.js'
 import { translate } from '../i18n/i18n.js'
+import { classes } from '../ui.js'
 
 /**
  * The global leaderboard submission form.
@@ -120,20 +121,20 @@ export default function SubmitRunForm({
     return (
       <>
         <p>{t('submit.signInIntro')}</p>
-        <p className="settings-hint">{t('submit.signInHint')}</p>
+        <p className={classes('settings-hint')}>{t('submit.signInHint')}</p>
       </>
     )
   }
 
   if (alreadySubmitted) {
     return (
-      <p className="settings-hint">{t('submit.alreadyQueued')}</p>
+      <p className={classes('settings-hint')}>{t('submit.alreadyQueued')}</p>
     )
   }
 
   if (!isSubmittable) {
     return (
-      <p className="settings-hint">{t('submit.notRanked')}</p>
+      <p className={classes('settings-hint')}>{t('submit.notRanked')}</p>
     )
   }
 
@@ -144,13 +145,13 @@ export default function SubmitRunForm({
       )}
 
       {isDirectSubmitBypass ? (
-        <p className="settings-hint">{t('submit.bypassHint', { username: auth.user.username })}</p>
+        <p className={classes('settings-hint')}>{t('submit.bypassHint', { username: auth.user.username })}</p>
       ) : (
         <>
-          <div className="submit-proof">
+          <div className={classes('submit-proof')}>
             <strong>{t('submit.step1')}</strong>
-            <p className="settings-hint">{t('submit.step1Hint')}</p>
-            <ul className="host-list">
+            <p className={classes('settings-hint')}>{t('submit.step1Hint')}</p>
+            <ul className={classes('host-list')}>
               {SUGGESTED_HOSTS.map((host) => (
                 <li key={host.name}>
                   <strong>{host.name}</strong>
@@ -158,12 +159,12 @@ export default function SubmitRunForm({
                 </li>
               ))}
             </ul>
-            <p className="settings-hint">
+            <p className={classes('settings-hint')}>
               {t('submit.step1Hint2', { unlisted: t('submit.unlisted') })}
             </p>
           </div>
 
-          <label className="submit-field">
+          <label className={classes('submit-field')}>
             {t('submit.step2')}
             <input
               type="url"
@@ -174,14 +175,14 @@ export default function SubmitRunForm({
               disabled={isSubmitting}
             />
           </label>
-          {linkError && <div className="validation-message">{linkError}</div>}
+          {linkError && <div className={classes('validation-message')}>{linkError}</div>}
           {linkOk && (
-            <p className="export-status">
+            <p className={classes('export-status')}>
               {t('submit.linkOk', { host: getHostLabel(linkOk) })}
             </p>
           )}
 
-          <label className="submit-field">
+          <label className={classes('submit-field')}>
             {t('submit.step3')}
             <select
               value={container}
@@ -195,11 +196,11 @@ export default function SubmitRunForm({
               ))}
             </select>
           </label>
-          <p className="settings-hint">{t('submit.containerHint')}</p>
+          <p className={classes('settings-hint')}>{t('submit.containerHint')}</p>
         </>
       )}
 
-      <label className="submit-field">
+      <label className={classes('submit-field')}>
         {t('submit.noteLabel')}
         <input
           type="text"
@@ -211,10 +212,10 @@ export default function SubmitRunForm({
         />
       </label>
 
-      <div className="action-row">
+      <div className={classes('action-row')}>
         <button
           type="button"
-          className="primary-button"
+          className={classes('primary-button')}
           onClick={handleSubmit}
           disabled={isSubmitting || (!isDirectSubmitBypass && !videoUrl.trim())}
         >
@@ -222,7 +223,7 @@ export default function SubmitRunForm({
         </button>
       </div>
       {status.message && (
-        <p className={status.state === 'done' ? 'export-status' : 'validation-message'}>
+        <p className={status.state === 'done' ? classes('export-status') : classes('validation-message')}>
           {status.message}
         </p>
       )}

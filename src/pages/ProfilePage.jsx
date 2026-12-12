@@ -3,6 +3,7 @@ import { fetchUserProfile, followUser, searchUsers, unfollowUser } from '../serv
 import { censorText } from '../utils/censor'
 import { getBadgeTextColor } from '../utils/profileBadges'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 const PAGE_SIZE = 12
 
@@ -138,19 +139,19 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
   }
 
   return (
-    <main className="page-shell">
-      <section className="panel hero-panel hero-panel-wide">
-        <header className="board-page-bar">
+    <main className={classes('page-shell')}>
+      <section className={classes('panel hero-panel hero-panel-wide')}>
+        <header className={classes('board-page-bar')}>
           <div>
-            <p className="eyebrow">{t('profile.eyebrow')}</p>
+            <p className={classes('eyebrow')}>{t('profile.eyebrow')}</p>
             <h2>{t('profile.title')}</h2>
           </div>
-          <button type="button" className="secondary-button" onClick={onBack}>
+          <button type="button" className={classes('secondary-button')} onClick={onBack}>
             {t('profile.backHome')}
           </button>
         </header>
 
-        <form className="setup-form" onSubmit={handleSearch}>
+        <form className={classes('setup-form')} onSubmit={handleSearch}>
           <label>
             {t('profile.searchUsers')}
             <input
@@ -166,24 +167,24 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
               placeholder={t('profile.searchPlaceholder')}
             />
           </label>
-          <div className="action-row">
-            <button type="submit" className="primary-button">{t('profile.openProfile')}</button>
+          <div className={classes('action-row')}>
+            <button type="submit" className={classes('primary-button')}>{t('profile.openProfile')}</button>
           </div>
         </form>
 
-        {error && <div className="validation-message">{error}</div>}
+        {error && <div className={classes('validation-message')}>{error}</div>}
 
         {searchResults.length > 0 && (
-          <div className="user-results-wrap">
-            <div className="user-grid">
+          <div className={classes('user-results-wrap')}>
+            <div className={classes('user-grid')}>
               {searchResults.map((user) => (
                 <button
                   key={user.id}
                   type="button"
-                  className="user-card"
+                  className={classes('user-card')}
                   onClick={() => handleUserCardClick(user.username)}
                 >
-                  <span className="user-card-avatar">@</span>
+                  <span className={classes('user-card-avatar')}>@</span>
                   <strong>{user.displayName || user.username}</strong>
                   <small>@{user.username}</small>
                   <span>{t('profile.followersSuffix', { count: user.followerCount })}</span>
@@ -192,12 +193,12 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
             </div>
 
             {totalPages > 1 && (
-              <div className="pagination" aria-label={t('profile.userPagesAria')}>
+              <div className={classes('pagination')} aria-label={t('profile.userPagesAria')}>
                 {Array.from({ length: totalPages }, (_, index) => index + 1).map((num) => (
                   <button
                     key={num}
                     type="button"
-                    className={num === page ? 'page-button page-button-active' : 'page-button'}
+                    className={num === page ? classes('page-button page-button-active') : classes('page-button')}
                     onClick={() => setPage(num)}
                   >
                     {num}
@@ -206,28 +207,28 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
               </div>
             )}
 
-            <p className="settings-note">
+            <p className={classes('settings-note')}>
               {t('profile.matchingUsers', { count: totalUsers, page, total: totalPages })}
             </p>
           </div>
         )}
 
         {profile?.user && (
-          <div className="profile-card">
-            <div className="profile-header">
-              <div className="profile-identity">
-                <span className="profile-avatar" aria-hidden="true">
+          <div className={classes('profile-card')}>
+            <div className={classes('profile-header')}>
+              <div className={classes('profile-identity')}>
+                <span className={classes('profile-avatar')} aria-hidden="true">
                   {(profile.user.displayName || profile.user.username || '?').trim().charAt(0).toUpperCase()}
                 </span>
-                <div className="profile-identity-copy">
-                <p className="eyebrow">{t('profile.player')}</p>
+                <div className={classes('profile-identity-copy')}>
+                <p className={classes('eyebrow')}>{t('profile.player')}</p>
                 <h3>{profile.user.displayName || profile.user.username}</h3>
-                <p className="account-handle">@{profile.user.username}</p>
+                <p className={classes('account-handle')}>@{profile.user.username}</p>
                 {profile.user.badges?.length > 0 && (
-                  <div className="profile-badges" aria-label={t('profile.badgesAria')}>
+                  <div className={classes('profile-badges')} aria-label={t('profile.badgesAria')}>
                     {profile.user.badges.map((badge) => (
                       <span
-                        className="profile-badge"
+                        className={classes('profile-badge')}
                         key={badge.id ?? `${badge.text}-${badge.color}`}
                         style={{ backgroundColor: badge.color, color: getBadgeTextColor(badge.color) }}
                       >
@@ -239,13 +240,13 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
                 </div>
               </div>
               {viewer && viewer.username !== profile.user.username && (
-                <button type="button" className="primary-button" onClick={onFollowToggle} disabled={busy}>
+                <button type="button" className={classes('primary-button')} onClick={onFollowToggle} disabled={busy}>
                   {profile.user.isFollowing ? t('profile.following') : t('profile.follow')}
                 </button>
               )}
             </div>
 
-            <div className="profile-summary">
+            <div className={classes('profile-summary')}>
               <div><strong>{profile.user.followerCount}</strong><span>{t('profile.followers')}</span></div>
               <div><strong>{profile.user.followingCount}</strong><span>{t('profile.followingCount')}</span></div>
               <div><strong>{sortedRuns.length}</strong><span>{t('profile.acceptedRuns')}</span></div>
@@ -255,19 +256,19 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
               </div>
             </div>
 
-            <div className="leaderboard">
-              <div className="lb-tabs">
-                <span className="lb-filter lb-filter-active">{t('profile.acceptedGlobalRuns')}</span>
+            <div className={classes('leaderboard')}>
+              <div className={classes('lb-tabs')}>
+                <span className={classes('lb-filter lb-filter-active')}>{t('profile.acceptedGlobalRuns')}</span>
               </div>
               {sortedRuns.length === 0 ? (
-                <p className="lb-empty">{t('profile.noAcceptedRuns')}</p>
+                <p className={classes('lb-empty')}>{t('profile.noAcceptedRuns')}</p>
               ) : (
-                <div className="profile-run-panel">
+                <div className={classes('profile-run-panel')}>
                   {totalRunPages > 1 && (
-                    <div className="profile-run-nav" aria-label={t('profile.runPagesAria')}>
+                    <div className={classes('profile-run-nav')} aria-label={t('profile.runPagesAria')}>
                       <button
                         type="button"
-                        className="page-button"
+                        className={classes('page-button')}
                         onClick={() => setRunPage((current) => Math.max(1, current - 1))}
                         disabled={runPage === 1}
                       >
@@ -276,7 +277,7 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
                       <span>{runPage} / {totalRunPages}</span>
                       <button
                         type="button"
-                        className="page-button"
+                        className={classes('page-button')}
                         onClick={() => setRunPage((current) => Math.min(totalRunPages, current + 1))}
                         disabled={runPage === totalRunPages}
                       >
@@ -285,18 +286,18 @@ export default function ProfilePage({ username, viewer, relationshipVersion, onR
                     </div>
                   )}
 
-                  <div className="profile-run-slider">
+                  <div className={classes('profile-run-slider')}>
                     {visibleRuns.map((entry, index) => {
                       const runNumber = (runPage - 1) * RUNS_PER_PAGE + index + 1
 
                       return (
-                        <div key={entry.id} className="profile-run-card">
-                          <div className="profile-run-score">{entry.score}%</div>
-                          <div className="profile-run-source">{censorText(entry.source)}</div>
-                          <div className="profile-run-meta">
+                        <div key={entry.id} className={classes('profile-run-card')}>
+                          <div className={classes('profile-run-score')}>{entry.score}%</div>
+                          <div className={classes('profile-run-source')}>{censorText(entry.source)}</div>
+                          <div className={classes('profile-run-meta')}>
                             {t('profile.runMeta', { passed: entry.passed, played: entry.roundsPlayed })}
                           </div>
-                          <div className="profile-run-number">#{runNumber}</div>
+                          <div className={classes('profile-run-number')}>#{runNumber}</div>
                         </div>
                       )
                     })}

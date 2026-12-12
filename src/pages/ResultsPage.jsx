@@ -7,6 +7,7 @@ import { hasSavedToAccount, hasSubmitted, markSavedToAccount } from '../utils/su
 import AccountDialog from '../components/AccountDialog'
 import SubmitRunForm from '../components/SubmitRunForm'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The end-of-run panel: sign in to keep the run, then submit it for the board.
@@ -133,9 +134,9 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
   }
 
   return (
-    <main className="page-shell results-page">
-      <section className="panel results-panel">
-        <p className="eyebrow">{t('results.summary')}</p>
+    <main className={classes('page-shell results-page')}>
+      <section className={classes('panel results-panel')}>
+        <p className={classes('eyebrow')}>{t('results.summary')}</p>
         <h2>
           {completed
             ? isUnrankedCustomRun
@@ -151,66 +152,66 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
         </h2>
 
         {isUnrankedCustomRun && (
-          <p className="settings-note">
+          <p className={classes('settings-note')}>
             {t('results.customRunNote')}
           </p>
         )}
 
         {run.customRunIncomplete && (
-          <p className="validation-message">
+          <p className={classes('validation-message')}>
             {t('results.customRunIncomplete')}
           </p>
         )}
 
         {timeUp && (
-          <p className="validation-message">
+          <p className={classes('validation-message')}>
             {run.timeUp === 'level' ? t('results.timeUpLevel') : t('results.timeUpTotal')}
           </p>
         )}
 
-        <p className="results-section-label">{t('results.outcome')}</p>
-        <div className="stats-grid">
-          <div className="stat-card result-card">
+        <p className={classes('results-section-label')}>{t('results.outcome')}</p>
+        <div className={classes('stats-grid')}>
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.finalPercent')}</span>
             <strong>{finalPercent}%</strong>
           </div>
-          <div className="stat-card result-card">
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.status')}</span>
             <strong>
               {completed ? t('results.cleared') : timeUp ? t('results.outOfTime') : gaveUp ? t('results.gaveUp') : t('results.failed')}
             </strong>
           </div>
-          <div className="stat-card result-card">
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.rounds')}</span>
             <strong>{run.rounds.length}</strong>
           </div>
         </div>
 
-        <p className="results-section-label">{t('results.runDetails')}</p>
-        <div className="stats-grid">
-          <div className="stat-card result-card">
+        <p className={classes('results-section-label')}>{t('results.runDetails')}</p>
+        <div className={classes('stats-grid')}>
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.averageTime')}</span>
             <strong>{averageTimeLabel}</strong>
           </div>
-          <div className="stat-card result-card">
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.target')}</span>
             <strong>{run.currentTarget}%</strong>
           </div>
-          <div className="stat-card result-card">
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.skips')}</span>
             <strong>{run.skippedCount || 0}</strong>
           </div>
-          <div className="stat-card result-card">
+          <div className={classes('stat-card result-card')}>
             <span>{t('results.source')}</span>
-            <strong className="stat-value-small">{censorText(run.source)}</strong>
+            <strong className={classes('stat-value-small')}>{censorText(run.source)}</strong>
           </div>
         </div>
 
-        <p className="results-section-label">
+        <p className={classes('results-section-label')}>
           {gaveUp ? t('results.levelGaveUpOn') : t('results.roundHistory')}
         </p>
 
-        <div className="history-list">
+        <div className={classes('history-list')}>
           {historyRounds.length === 0 ? (
             <p>{t('results.noRounds')}</p>
           ) : (
@@ -241,23 +242,23 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
               return (
                 <div
                   key={`${round.level.id}-${index}`}
-                  className={isFinal ? 'history-item history-item-final' : 'history-item'}
+                  className={isFinal ? classes('history-item history-item-final') : classes('history-item')}
                 >
                   {round.level.thumbnail ? (
                     <img
-                      className="history-thumb"
+                      className={classes('history-thumb')}
                       src={round.level.thumbnail}
                       alt={t('roulette.thumbnailAlt', { name: censorText(round.level.name) })}
                       loading="lazy"
                     />
                   ) : null}
-                  <span className="history-index">#{index + 1}</span>
-                  <span className="history-copy">
+                  <span className={classes('history-index')}>#{index + 1}</span>
+                  <span className={classes('history-copy')}>
                     <strong>{censorText(round.level.name)}</strong>
                     <small>{detail}</small>
                   </span>
-                  <em className={`history-result history-result-${result}`}>{resultLabel}</em>
-                  <small className="history-time">{timeLabel}</small>
+                  <em className={classes(`history-result history-result-${result}`)}>{resultLabel}</em>
+                  <small className={classes('history-time')}>{timeLabel}</small>
                 </div>
               )
             })
@@ -268,7 +269,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
             signed out and has since been signed in to, so the player has an
             account but has not yet said whether this run belongs on it. */}
         {!isUnrankedCustomRun && auth.user && keepDecision !== 'idle' && (
-          <div className="submit-panel">
+          <div className={classes('submit-panel')}>
             {/* The prompt. Rendered instead of rather than above the answer,
                 because showing the save button while the question is open
                 invites saving without ever having been asked -- which is the
@@ -278,18 +279,18 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
                 <p>
                   <strong>{t('results.keepThisRun')}</strong> {t('results.keepThisRunBody', { username: auth.user.username })}
                 </p>
-                <p className="settings-hint">
+                <p className={classes('settings-hint')}>
                   {t('results.keepHint')}
                 </p>
                 {saveState.message && (
-                  <p className={saveState.state === 'done' ? 'export-status' : 'validation-message'}>
+                  <p className={saveState.state === 'done' ? classes('export-status') : classes('validation-message')}>
                     {saveState.message}
                   </p>
                 )}
-                <div className="action-row">
+                <div className={classes('action-row')}>
                   <button
                     type="button"
-                    className="primary-button"
+                    className={classes('primary-button')}
                     onClick={handleKeepRun}
                     disabled={isSaving}
                   >
@@ -297,7 +298,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
                   </button>
                   <button
                     type="button"
-                    className="secondary-button"
+                    className={classes('secondary-button')}
                     onClick={handleDiscardRun}
                     disabled={isSaving}
                   >
@@ -306,7 +307,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
                 </div>
               </>
             ) : isSavedToAccount ? (
-              <p className="export-status">
+              <p className={classes('export-status')}>
                 {t('results.onAccountAs', { username: auth.user.username })}
               </p>
             ) : keepDecision === 'discarded' ? (
@@ -314,10 +315,10 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
                 <p>
                   {t('results.notSaved')}
                 </p>
-                <div className="action-row">
+                <div className={classes('action-row')}>
                   <button
                     type="button"
-                    className="secondary-button"
+                    className={classes('secondary-button')}
                     onClick={() => setKeepDecision('idle')}
                   >
                     {t('results.changedMind')}
@@ -333,7 +334,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
             <p>
               <strong>{t('results.signInToSave')}</strong> {t('results.signInToSaveBody')}
             </p>
-            <p className="settings-hint">
+            <p className={classes('settings-hint')}>
               {t('results.signInHint')}
             </p>
           </>
@@ -341,8 +342,8 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
 
         {!isUnrankedCustomRun && (
           <>
-            <p className="results-section-label">{t('results.globalLeaderboard')}</p>
-            <div className="submit-panel">
+            <p className={classes('results-section-label')}>{t('results.globalLeaderboard')}</p>
+            <div className={classes('submit-panel')}>
               <SubmitRunForm
                 auth={auth}
                 isSubmittable={isSubmittable}
@@ -367,8 +368,8 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
             signed out player, who is offered the account dialog instead --
             signing in is not the same decision as saving, so it stays its own
             control rather than becoming the save button. */}
-        <div className="action-row">
-          <button className="secondary-button" type="button" onClick={onRestart}>
+        <div className={classes('action-row')}>
+          <button className={classes('secondary-button')} type="button" onClick={onRestart}>
             {isUnrankedCustomRun ? t('results.backToCustomRun') : t('results.discardAndGoHome')}
           </button>
           {!isUnrankedCustomRun && auth.user ? (
@@ -376,7 +377,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
             keepDecision !== 'discarded' &&
             !isSavedToAccount && (
               <button
-                className="primary-button"
+                className={classes('primary-button')}
                 type="button"
                 onClick={handleSaveToAccount}
                 disabled={isSaving}
@@ -385,7 +386,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
               </button>
             )
           ) : !isUnrankedCustomRun ? (
-            <button className="primary-button" type="button" onClick={() => setIsAccountOpen(true)}>
+            <button className={classes('primary-button')} type="button" onClick={() => setIsAccountOpen(true)}>
               {t('results.signInOrCreate')}
             </button>
           ) : null}
@@ -396,7 +397,7 @@ export default function ResultsPage({ run, runKey, onRestart, auth, onAccountCha
             stretch it. Suppressed once the run is on the account: the row
             drops its save button at that point and the panel says so. */}
         {saveState.message && !isSavedToAccount && (
-          <p className={saveState.state === 'done' ? 'export-status' : 'validation-message'}>
+          <p className={saveState.state === 'done' ? classes('export-status') : classes('validation-message')}>
             {saveState.message}
           </p>
         )}

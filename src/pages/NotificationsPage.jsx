@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchNotifications, markNotificationRead } from '../services/apiService'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 export default function NotificationsPage({ viewer, onNotificationChange, onOpenProfile, onBack }) {
   const { t } = useTranslate()
@@ -36,30 +37,30 @@ export default function NotificationsPage({ viewer, onNotificationChange, onOpen
   }
 
   return (
-    <main className="page-shell">
-      <section className="panel hero-panel hero-panel-wide">
-        <header className="board-page-bar">
+    <main className={classes('page-shell')}>
+      <section className={classes('panel hero-panel hero-panel-wide')}>
+        <header className={classes('board-page-bar')}>
           <div>
-            <p className="eyebrow">{t('notifications.eyebrow')}</p>
+            <p className={classes('eyebrow')}>{t('notifications.eyebrow')}</p>
             <h2>{t('notifications.title')}</h2>
           </div>
-          <button type="button" className="secondary-button" onClick={onBack}>
+          <button type="button" className={classes('secondary-button')} onClick={onBack}>
             {t('profile.backHome')}
           </button>
         </header>
 
-        {!viewer && <p className="settings-note">{t('notifications.signIn')}</p>}
-        {error && <div className="validation-message">{error}</div>}
+        {!viewer && <p className={classes('settings-note')}>{t('notifications.signIn')}</p>}
+        {error && <div className={classes('validation-message')}>{error}</div>}
 
-        <div className="notification-list">
+        <div className={classes('notification-list')}>
           {(items ?? []).length === 0 && viewer && (
-            <p className="lb-empty">{t('notifications.none')}</p>
+            <p className={classes('lb-empty')}>{t('notifications.none')}</p>
           )}
           {(items ?? []).map((item) => (
             <button
               key={item.id}
               type="button"
-              className={item.isRead ? 'notification-item' : 'notification-item unread'}
+              className={item.isRead ? classes('notification-item') : classes('notification-item unread')}
               onClick={() => handleOpen(item)}
             >
               <strong>@{item.actorUsername}</strong>

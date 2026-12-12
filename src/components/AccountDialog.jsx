@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatCooldown, useCooldownRemaining } from '../hooks/useCooldownRemaining'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 const MIN_PASSWORD_LENGTH = 8
 /* Matches the Worker's MAX_DISPLAY_NAME. Capping here as well is a courtesy
@@ -165,28 +166,28 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={handleClose}>
+    <div className={classes('modal-backdrop')} role="presentation" onClick={handleClose}>
       <div
-        className="modal account-dialog"
+        className={classes('modal account-dialog')}
         role="dialog"
         aria-modal="true"
         aria-label={t('account.yourAccount')}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="modal-actions">
+        <div className={classes('modal-actions')}>
           <h2>{user ? t('account.yourAccount') : isSignUp ? t('account.createAccount') : t('account.signIn')}</h2>
-          <button type="button" className="secondary-button small-button" onClick={handleClose}>
+          <button type="button" className={classes('secondary-button small-button')} onClick={handleClose}>
             {t('common.close')}
           </button>
         </div>
 
-        {isRestoring && !user && <p className="settings-note">{t('account.checking')}</p>}
+        {isRestoring && !user && <p className={classes('settings-note')}>{t('account.checking')}</p>}
 
         {user ? (
-          <div className="account-panel">
-            <p className="account-name">{user.displayName}</p>
-            <p className="account-handle">@{user.username}</p>
-            <p className="settings-note">
+          <div className={classes('account-panel')}>
+            <p className={classes('account-name')}>{user.displayName}</p>
+            <p className={classes('account-handle')}>@{user.username}</p>
+            <p className={classes('settings-note')}>
               {t('account.signedInAs', { username: user.username })}
             </p>
 
@@ -197,7 +198,7 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                 the same object on screen -- rather than a note elsewhere that the
                 reader has to connect back to this field. */}
             {isEditingName ? (
-              <form className="account-name-form" onSubmit={handleSaveName}>
+              <form className={classes('account-name-form')} onSubmit={handleSaveName}>
                 <label>
                   {t('account.displayName')}
                   <input
@@ -215,26 +216,26 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                 </label>
 
                 {isLocked && (
-                  <p className="settings-note account-cooldown">
+                  <p className={classes('settings-note account-cooldown')}>
                     {t('account.cooldownIn', { time: formatCooldown(remainingMs) })}
                   </p>
                 )}
 
                 {!isLocked && (
-                  <p className="settings-note">
+                  <p className={classes('settings-note')}>
                     {t('account.nameDailyNote', { username: user.username })}
                   </p>
                 )}
 
-                {error && <div className="validation-message">{error}</div>}
+                {error && <div className={classes('validation-message')}>{error}</div>}
 
-                <div className="modal-actions">
-                  <button type="submit" className="primary-button" disabled={!canSaveName}>
+                <div className={classes('modal-actions')}>
+                  <button type="submit" className={classes('primary-button')} disabled={!canSaveName}>
                     {isBusy ? t('results.saving') : t('account.saveDisplayName')}
                   </button>
                   <button
                     type="button"
-                    className="secondary-button"
+                    className={classes('secondary-button')}
                     onClick={handleCancelName}
                     disabled={isBusy}
                   >
@@ -243,10 +244,10 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                 </div>
               </form>
             ) : (
-              <div className="account-name-actions">
+              <div className={classes('account-name-actions')}>
                 <button
                   type="button"
-                  className="secondary-button small-button"
+                  className={classes('secondary-button small-button')}
                   onClick={handleStartEditingName}
                   /* Greyed out for the whole wait, and not merely inert: the
                      countdown is rendered in place of the control so the reader
@@ -256,21 +257,21 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                   {t('account.changeDisplayName')}
                 </button>
                 {isLocked && (
-                  <span className="account-cooldown-timer">
+                  <span className={classes('account-cooldown-timer')}>
                     {t('account.availableAgainIn', { time: formatCooldown(remainingMs) })}
                   </span>
                 )}
               </div>
             )}
 
-            <div className="modal-actions">
-              <button type="button" className="secondary-button" onClick={handleSignOut}>
+            <div className={classes('modal-actions')}>
+              <button type="button" className={classes('secondary-button')} onClick={handleSignOut}>
                 {t('account.signOut')}
               </button>
             </div>
           </div>
         ) : (
-          <form className="account-form" onSubmit={handleSubmit}>
+          <form className={classes('account-form')} onSubmit={handleSubmit}>
             <label>
               {t('account.username')}
               <input
@@ -295,7 +296,7 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                  name is a label: kept exactly as typed, and two players are allowed to
                  have the same one. Which of the two a player is looking at is the whole
                  difference between the two sentences. */
-              <p className="settings-note">
+              <p className={classes('settings-note')}>
                 {t('account.usernameNote')}
               </p>
             )}
@@ -330,7 +331,7 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
             </label>
 
             {isSignUp && (
-              <p className="settings-hint">
+              <p className={classes('settings-hint')}>
                 {t('account.passwordHint')}
               </p>
             )}
@@ -340,22 +341,22 @@ export default function AccountDialog({ isOpen, onClose, auth, pendingRun = null
                  they just finished is the reason this dialog is open, so it goes on
                  the account being signed in to -- the wording makes that plain
                  before they type their password, not after. */
-              <p className="settings-hint">
+              <p className={classes('settings-hint')}>
                 {t('account.runSavedTo', {
                   username: username.trim() || t('results.yourAccountFallback'),
                 })}
               </p>
             )}
 
-            {error && <div className="validation-message">{error}</div>}
+            {error && <div className={classes('validation-message')}>{error}</div>}
 
-            <div className="modal-actions">
-              <button type="submit" className="primary-button" disabled={!canSubmit}>
+            <div className={classes('modal-actions')}>
+              <button type="submit" className={classes('primary-button')} disabled={!canSubmit}>
                 {isBusy ? t('account.working') : isSignUp ? t('account.createAccount') : t('account.signIn')}
               </button>
               <button
                 type="button"
-                className="secondary-button"
+                className={classes('secondary-button')}
                 onClick={() => {
                   setMode(isSignUp ? 'signin' : 'signup')
                   setError('')

@@ -1,5 +1,6 @@
 import { endPreviewSession } from '../services/adminService'
 import { useTranslate } from '../i18n/useTranslate.js'
+import { classes } from '../ui.js'
 
 /**
  * The preview banner.
@@ -29,14 +30,14 @@ export default function PreviewBanner({ username, onEnded }) {
 
   return (
     <>
-      <div className="preview-outline" aria-hidden="true" />
-      <div className="preview-banner" role="status">
-        <span className="preview-dot" aria-hidden="true" />
+      <div className={classes('preview-outline')} aria-hidden="true" />
+      <div className={classes('preview-banner')} role="status">
+        <span className={classes('preview-dot')} aria-hidden="true" />
         <strong>{t('preview.previewing', { username })}</strong>
-        <span className="preview-note">
+        <span className={classes('preview-note')}>
           {t('preview.note')}
         </span>
-        <button type="button" className="preview-exit" onClick={handleEnd}>
+        <button type="button" className={classes('preview-exit')} onClick={handleEnd}>
           {t('preview.end')}
         </button>
       </div>
