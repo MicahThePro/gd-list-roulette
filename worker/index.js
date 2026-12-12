@@ -93,11 +93,17 @@ const CORS_WITH_PROTOCOL = {
 
 const json = (data, init = {}) => {
   const { headers, ...rest } = init
+  // Error responses must not be cached. Before /gsl/levels existed, the Worker
+  // answered that path with a 404 that carried max-age=900, so browsers kept
+  // serving the miss for 15 minutes after the route was deployed — curl looked
+  // fine while the live site still reported 404.
+  const status = rest.status ?? 200
+  const defaultCache = status >= 400 ? 'no-store' : 'public, max-age=900'
   return new Response(JSON.stringify(data), {
     ...rest,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=900',
+      'cache-control': defaultCache,
       // With the gate's header, not the bare CORS set: the version refusal is
       // itself a CORS response the browser has to be allowed to read, otherwise
       // an archived build sees an opaque network failure instead of being told
@@ -386,7 +392,9 @@ const proxyGslLevels = async (requestUrl) => {
     status: response.status,
     headers: {
       'content-type': response.headers.get('content-type') || 'application/json; charset=utf-8',
-      'cache-control': GSL_CACHE_CONTROL,
+      // Do not cache upstream failures the way we cache a healthy page — a brief
+      // GSL outage must not stick in the browser as a lasting error response.
+      'cache-control': response.ok ? GSL_CACHE_CONTROL : 'no-store',
       ...CORS_WITH_PROTOCOL,
     },
   })
@@ -649,7 +657,7 @@ export default {
           error: 'Unknown list',
           available: [...Object.keys(ROUTES), 'gsl/levels', 'challenge-list-detail', 'impossible-level-rate'],
         },
-        { status: 404 },
+        { status: 404, headers: { 'cache-control': 'no-store' } },
       )
     }
 
