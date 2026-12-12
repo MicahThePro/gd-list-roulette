@@ -669,10 +669,44 @@ console.log('the list proxy still works')
   check('an unknown list still 404s with the available ones', unknownList.status === 404)
   const payload = await unknownList.json()
   check('the list routes are still advertised', payload.available?.includes('challenge-list'))
+  check('the GSL proxy is advertised', payload.available?.includes('gsl/levels'))
 
   const noDb = await call({}, '/api/me')
   check('a missing D1 binding explains itself', noDb.status === 503, String(noDb.status))
   check('the message names the problem', (await noDb.json()).error.includes('database'))
+}
+
+console.log('the Global Shitty List proxy forwards with CORS')
+{
+  const env = { DB: createDb() }
+  const originalFetch = globalThis.fetch
+  let upstreamUrl = ''
+  globalThis.fetch = async (input) => {
+    upstreamUrl = String(input)
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        data: [{ id: 'x', name: 'Test', rank: 1, levelId: 1 }],
+        meta: { hasMore: false, total: 1 },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }
+
+  try {
+    const response = await call(env, '/gsl/levels?list=classic&limit=1&offset=0')
+    const body = await response.json()
+    check('the GSL proxy answers 200', response.status === 200, String(response.status))
+    check('the upstream query is forwarded', upstreamUrl.includes('globalshittylist.com/api/levels') && upstreamUrl.includes('limit=1'), upstreamUrl)
+    check('the upstream body is passed through', body?.ok === true && body?.data?.[0]?.name === 'Test', JSON.stringify(body))
+    check(
+      'CORS is open for the Pages origin',
+      response.headers.get('access-control-allow-origin') === '*',
+      response.headers.get('access-control-allow-origin'),
+    )
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 }
 
 console.log('which Pointercrate list a run came from')

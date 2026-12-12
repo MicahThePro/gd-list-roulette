@@ -1,13 +1,16 @@
 /**
- * Cloudflare Worker that serves the two list sources this app cannot fetch
- * directly from the browser, because neither upstream sends CORS headers, and
- * that backs the v2 accounts and global leaderboard with a D1 database.
+ * Cloudflare Worker that serves the list sources this app cannot fetch
+ * reliably from the browser (missing or intermittent CORS, or HTML-only
+ * upstreams), and that backs the v2 accounts and global leaderboard with a D1
+ * database.
  *
  *   /impossible-levels      -> proxied and filtered from the Impossible Levels API
  *   /challenge-list         -> scraped and parsed from challengelist.gd into the
  *                              same shape as the build-time snapshot
  *   /impossible-level-rate  -> the TPS/FPS badge for one level, read from that
  *                              level's page
+ *   /gsl/levels             -> proxied Global Shitty List JSON API (CORS for the
+ *                              Pages origin; query string forwarded as-is)
  *
  *   /api/register /api/login /api/logout /api/me (GET, PATCH)
  *   /api/runs (GET, POST) /api/runs/:id (DELETE) /api/my-entries (GET)
@@ -49,6 +52,12 @@ const IMPOSSIBLE_LEVELS_API = 'https://api.impossiblelevels.com/api/levels'
 const CHALLENGE_LIST_URL = 'https://challengelist.gd/challenges/'
 const CHALLENGE_LIST_DETAIL = (id) => `https://challengelist.gd/challenges/${id}/`
 const IMPOSSIBLE_LEVEL_PAGE = (id) => `https://impossiblelevels.com/level/${id}`
+// The browser cannot rely on globalshittylist.com answering with CORS from the
+// Pages origin (timeouts and error pages often omit ACAO). Same pattern as the
+// other list proxies: Worker fetches upstream, responds with CORS headers.
+const GSL_LEVELS_API = 'https://globalshittylist.com/api/levels'
+const GSL_CACHE_CONTROL =
+  'public, max-age=30, s-maxage=60, stale-while-revalidate=300'
 
 // challengelist.gd publishes a 100 level main list. The legacy list is
 // deliberately ignored: most of those levels were deleted from the site, so
@@ -355,6 +364,34 @@ const ROUTES = {
   'challenge-list': buildChallengeListIndexOnly,
 }
 
+/**
+ * Pass-through for the Global Shitty List levels API.
+ *
+ * Query params are forwarded unchanged so the client can keep paging with
+ * list/limit/offset exactly as the upstream documents. The response body is
+ * returned as-is; only the CORS and cache headers are ours.
+ */
+const proxyGslLevels = async (requestUrl) => {
+  const upstream = new URL(GSL_LEVELS_API)
+  for (const [key, value] of requestUrl.searchParams.entries()) {
+    upstream.searchParams.append(key, value)
+  }
+
+  const response = await fetch(upstream.toString(), {
+    headers: { accept: 'application/json' },
+  })
+
+  const body = await response.arrayBuffer()
+  return new Response(body, {
+    status: response.status,
+    headers: {
+      'content-type': response.headers.get('content-type') || 'application/json; charset=utf-8',
+      'cache-control': GSL_CACHE_CONTROL,
+      ...CORS_WITH_PROTOCOL,
+    },
+  })
+}
+
 // Served for a long time: a level's required rate changes only when the list
 // revises it, and every visitor asking about the same level shares this copy.
 const RATE_CACHE_CONTROL =
@@ -579,6 +616,17 @@ export default {
       }
     }
 
+    if (key === 'gsl/levels') {
+      try {
+        return await proxyGslLevels(url)
+      } catch (error) {
+        return json(
+          { error: error?.message ?? 'Failed to reach the Global Shitty List' },
+          { status: 502 },
+        )
+      }
+    }
+
     if (key === 'impossible-level-rate') {
       const id = url.searchParams.get('id')
       if (!/^\d+$/.test(id ?? '')) {
@@ -596,7 +644,13 @@ export default {
     const build = ROUTES[key]
 
     if (!build) {
-      return json({ error: 'Unknown list', available: Object.keys(ROUTES) }, { status: 404 })
+      return json(
+        {
+          error: 'Unknown list',
+          available: [...Object.keys(ROUTES), 'gsl/levels', 'challenge-list-detail', 'impossible-level-rate'],
+        },
+        { status: 404 },
+      )
     }
 
     try {

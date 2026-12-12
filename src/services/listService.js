@@ -9,9 +9,6 @@ const POINTERCRATE_URL = import.meta.env.PROD
   ? 'https://pointercrate.com'
   : '/api/pointercrate'
 const AREDL_URL = 'https://api.aredl.net/v2/api/aredl'
-const GSL_URL = import.meta.env.PROD
-  ? 'https://globalshittylist.com/api/levels'
-  : '/api/gsl/levels'
 const GSL_LIST_TYPE = 'classic'
 const GSL_PAGE_SIZE = 500
 const GSL_MAX_PAGES = 20
@@ -23,6 +20,12 @@ const GSL_MAX_PAGES = 20
 // when the app is deployed under a subpath, such as GitHub Pages at /<repo>/.
 const withBase = (filePath) => `${import.meta.env.BASE_URL}${filePath}`.replace(/\/{2,}/g, '/')
 const LIST_WORKER_URL = 'https://demon-roulette-list-proxy.micah-nordlund.workers.dev'
+// Production goes through the Worker for the same reason as Challenge List /
+// Impossible Levels: the Pages origin must not depend on third-party CORS.
+// Locally Vite proxies /api/gsl to globalshittylist.com (see vite.config.js).
+const GSL_URL = import.meta.env.PROD
+  ? `${LIST_WORKER_URL}/gsl/levels`
+  : '/api/gsl/levels'
 const CHALLENGE_LIST_URLS = [
   `${LIST_WORKER_URL}/challenge-list`,
   withBase('challenge-list.json'),
