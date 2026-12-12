@@ -484,8 +484,11 @@ export const mapGslLevelToLevel = (level) => {
   }
 }
 const fetchGslPage = async (offset, fetcher, limit = GSL_PAGE_SIZE) => {
-  const url = `${GSL_URL}?list=${GSL_LIST_TYPE}&limit=${limit}&offset=${offset}`
-  const response = await fetcher(url)
+  // `_v=2` changes the browser cache key so a sticky pre-deploy 404 on the old
+  // URL cannot be reused. `cache: 'no-store'` also stops fetch() from serving
+  // that miss after a normal page reload (hard-refresh does not clear it).
+  const url = `${GSL_URL}?list=${GSL_LIST_TYPE}&limit=${limit}&offset=${offset}&_v=2`
+  const response = await fetcher(url, { cache: 'no-store' })
   if (!response?.ok) {
     throw new Error(censorText(`Failed to load the ${LIST_SOURCES.GSL}.`))
   }

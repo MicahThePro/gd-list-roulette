@@ -699,15 +699,21 @@ console.log('the Global Shitty List proxy forwards with CORS')
   }
 
   try {
-    const response = await call(env, '/gsl/levels?list=classic&limit=1&offset=0')
+    const response = await call(env, '/gsl/levels?list=classic&limit=1&offset=0&_v=2')
     const body = await response.json()
     check('the GSL proxy answers 200', response.status === 200, String(response.status))
     check('the upstream query is forwarded', upstreamUrl.includes('globalshittylist.com/api/levels') && upstreamUrl.includes('limit=1'), upstreamUrl)
+    check('client cache-bust params are not sent upstream', !upstreamUrl.includes('_v='), upstreamUrl)
     check('the upstream body is passed through', body?.ok === true && body?.data?.[0]?.name === 'Test', JSON.stringify(body))
     check(
       'CORS is open for the Pages origin',
       response.headers.get('access-control-allow-origin') === '*',
       response.headers.get('access-control-allow-origin'),
+    )
+    check(
+      'successful GSL responses are not cached while sticky 404s remain a risk',
+      response.headers.get('cache-control') === 'no-store',
+      response.headers.get('cache-control'),
     )
 
     const preflight = await call(env, '/gsl/levels?list=classic&limit=1&offset=0', {

@@ -56,8 +56,10 @@ const IMPOSSIBLE_LEVEL_PAGE = (id) => `https://impossiblelevels.com/level/${id}`
 // Pages origin (timeouts and error pages often omit ACAO). Same pattern as the
 // other list proxies: Worker fetches upstream, responds with CORS headers.
 const GSL_LEVELS_API = 'https://globalshittylist.com/api/levels'
-const GSL_CACHE_CONTROL =
-  'public, max-age=30, s-maxage=60, stale-while-revalidate=300'
+// no-store for now: browsers that cached the pre-route 404 for /gsl/levels kept
+// replaying it from fetch()'s HTTP cache even after hard-refresh. Short positive
+// caching can return once those sticky misses are gone.
+const GSL_CACHE_CONTROL = 'no-store'
 
 // challengelist.gd publishes a 100 level main list. The legacy list is
 // deliberately ignored: most of those levels were deleted from the site, so
@@ -380,6 +382,8 @@ const ROUTES = {
 const proxyGslLevels = async (requestUrl) => {
   const upstream = new URL(GSL_LEVELS_API)
   for (const [key, value] of requestUrl.searchParams.entries()) {
+    // Client-only cache-bust keys (e.g. `_v=2`) stay off the upstream URL.
+    if (key.startsWith('_')) continue
     upstream.searchParams.append(key, value)
   }
 
