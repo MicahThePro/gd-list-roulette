@@ -533,15 +533,26 @@ This means deployment is intentionally two-part instead of one monolithic push.
 
 ### Frontend deploy
 
+Merges to `main` automatically build the Vite site and publish it to the
+`gh-pages` branch via `.github/workflows/deploy-pages.yml`. That is what GitHub
+Pages serves for both `https://gd-list-roulette.xyz` and
+`https://micahthepro.github.io/gd-list-roulette/` (the github.io URL redirects
+to the custom domain). You can also re-run the workflow from the Actions tab
+(`Deploy GitHub Pages` → Run workflow), or publish locally:
+
 ```bash
 npm run deploy
 ```
 
-This does the frontend build and publishes the static site to GitHub Pages.
+The local command builds and publishes `dist/` to `gh-pages` the same way.
 The custom-domain file is kept at `public/CNAME`, so Vite copies it into
-`dist/CNAME` on every build and `gh-pages` keeps the domain attached when it
-publishes that directory. Do not put the only copy of `CNAME` directly on the
-generated `gh-pages` branch: the next deployment replaces that branch's files.
+`dist/CNAME` on every build and the publish step keeps the domain attached.
+Do not put the only copy of `CNAME` directly on the generated `gh-pages`
+branch: the next deployment replaces that branch's files.
+
+Merging app code to `main` without this workflow (or a manual `npm run deploy`)
+does **not** update the live site — Pages only rebuilds when `gh-pages`
+changes.
 
 ### Database migration
 
@@ -711,7 +722,10 @@ npm run worker:deploy
 
 ### GitHub Pages still shows old content
 
-This is usually a cache issue. Hard-refresh and make sure the deployment completed successfully.
+Check whether `gh-pages` was updated after the `main` merge. Pages serves that
+branch, not `main` itself. Confirm the latest **Deploy GitHub Pages** workflow
+run succeeded (or run `npm run deploy` locally). CDN cache for HTML is short
+(~10 minutes); hard-refresh after a successful publish if needed.
 
 ### Social counts look stale
 

@@ -1,0 +1,53 @@
+# Frontend is a Vite build published to the gh-pages branch. GitHub Pages is
+# configured to serve that branch (and the custom domain in public/CNAME).
+# Merging to main alone does not update the live site unless this job runs —
+# there is no other automatic Pages rebuild for the app source.
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Copy archived versions into dist
+        run: node scripts/copy-versions.mjs
+
+      - name: Publish dist to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          # public/CNAME is copied into dist by Vite; set cname as a belt-and-
+          # suspenders so the custom domain is never dropped on publish.
+          cname: gd-list-roulette.xyz
+          # .nojekyll so paths like _headers are served as static files.
+          enable_jekyll: false
+          force_orphan: false
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
