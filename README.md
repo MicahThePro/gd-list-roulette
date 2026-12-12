@@ -731,6 +731,27 @@ branch, not `main` itself. Confirm the latest **Deploy GitHub Pages** workflow
 run succeeded (or run `npm run deploy` locally). CDN cache for HTML is short
 (~10 minutes); hard-refresh after a successful publish if needed.
 
+### Deploy GitHub Pages workflow fails or never starts
+
+Custom Actions (including **Deploy GitHub Pages**) need a healthy GitHub
+billing account and an enabled workflow. The built-in **pages build and
+deployment** job that publishes an already-updated `gh-pages` branch can still
+succeed even when custom workflows are blocked.
+
+If a run annotation says the account is locked due to a billing issue, or the
+workflow shows as disabled:
+
+1. Open [GitHub Billing](https://github.com/settings/billing) while signed in as
+   the repo owner and clear any payment / spending-limit lock (add or update a
+   payment method if GitHub asks). Public repos still need the account unlocked
+   for hosted Actions runners.
+2. Open the repo **Actions** tab → **Deploy GitHub Pages** → **Enable workflow**
+   if it was disabled.
+3. Re-run the failed workflow, or push (or empty-commit) to `main`, or use
+   **Run workflow** on that workflow.
+4. Until Actions is unlocked, publish with `npm run deploy` from a machine that
+   can push to `gh-pages` (that path does not need Actions).
+
 ### Social counts look stale
 
 The project explicitly refreshes social state from the backend. This usually means the page is not reloading social data or the data is not yet synced on the server.
