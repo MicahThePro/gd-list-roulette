@@ -675,6 +675,7 @@ console.log('the list proxy still works')
   const payload = await unknownList.json()
   check('the list routes are still advertised', payload.available?.includes('challenge-list'))
   check('the GSL proxy is advertised', payload.available?.includes('gsl/levels'))
+  check('the GSL api alias is advertised', payload.available?.includes('api/gsl/levels'))
 
   const noDb = await call({}, '/api/me')
   check('a missing D1 binding explains itself', noDb.status === 503, String(noDb.status))
@@ -699,9 +700,9 @@ console.log('the Global Shitty List proxy forwards with CORS')
   }
 
   try {
-    const response = await call(env, '/gsl/levels?list=classic&limit=1&offset=0&_v=2')
+    const response = await call(env, '/api/gsl/levels?list=classic&limit=1&offset=0&_v=3')
     const body = await response.json()
-    check('the GSL proxy answers 200', response.status === 200, String(response.status))
+    check('the GSL api alias answers 200', response.status === 200, String(response.status))
     check('the upstream query is forwarded', upstreamUrl.includes('globalshittylist.com/api/levels') && upstreamUrl.includes('limit=1'), upstreamUrl)
     check('client cache-bust params are not sent upstream', !upstreamUrl.includes('_v='), upstreamUrl)
     check('the upstream body is passed through', body?.ok === true && body?.data?.[0]?.name === 'Test', JSON.stringify(body))
@@ -715,8 +716,23 @@ console.log('the Global Shitty List proxy forwards with CORS')
       response.headers.get('cache-control') === 'no-store',
       response.headers.get('cache-control'),
     )
+    check(
+      'a diagnostic route header marks the Worker response',
+      response.headers.get('x-dlr-route') === 'gsl-levels',
+      response.headers.get('x-dlr-route'),
+    )
 
-    const preflight = await call(env, '/gsl/levels?list=classic&limit=1&offset=0', {
+    const legacy = await call(env, '/gsl/levels?list=classic&limit=1&offset=0')
+    check('the legacy /gsl/levels path still works', legacy.status === 200, String(legacy.status))
+
+    // No protocol header: the alias must stay open like other list proxies.
+    const openAlias = await worker.fetch(
+      new Request(`${BASE}/api/gsl/levels?list=classic&limit=1&offset=0`),
+      env,
+    )
+    check('the api alias does not require the version gate', openAlias.status === 200, String(openAlias.status))
+
+    const preflight = await call(env, '/api/gsl/levels?list=classic&limit=1&offset=0', {
       method: 'OPTIONS',
       headers: {
         Origin: 'https://gd-list-roulette.xyz',

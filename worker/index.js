@@ -400,6 +400,10 @@ const proxyGslLevels = async (requestUrl) => {
       // GSL outage must not stick in the browser as a lasting error response.
       'cache-control': response.ok ? GSL_CACHE_CONTROL : 'no-store',
       ...CORS_WITH_PROTOCOL,
+      // Temporary diagnostic: proves the browser hit this Worker route (not a
+      // DNS/filter interstitial or a Pages 404 HTML document).
+      'x-dlr-route': 'gsl-levels',
+      'access-control-expose-headers': 'Content-Type, x-dlr-route',
     },
   })
 }
@@ -425,6 +429,20 @@ export default {
 
     const url = new URL(request.url)
     const key = url.pathname.replace(/^\/+/, '').replace(/\.json$/, '')
+
+    // Public list alias under /api/* so the production client can leave the
+    // older /gsl/levels URL behind (sticky misses / odd network filters) without
+    // going through the version gate — same rule as the other list proxies.
+    if (key === 'api/gsl/levels' || key === 'gsl/levels') {
+      try {
+        return await proxyGslLevels(url)
+      } catch (error) {
+        return json(
+          { error: error?.message ?? 'Failed to reach the Global Shitty List' },
+          { status: 502 },
+        )
+      }
+    }
 
     if (key === 'api' || key.startsWith('api/')) {
       /* The version gate, before anything else touches the database.
@@ -628,17 +646,6 @@ export default {
       }
     }
 
-    if (key === 'gsl/levels') {
-      try {
-        return await proxyGslLevels(url)
-      } catch (error) {
-        return json(
-          { error: error?.message ?? 'Failed to reach the Global Shitty List' },
-          { status: 502 },
-        )
-      }
-    }
-
     if (key === 'impossible-level-rate') {
       const id = url.searchParams.get('id')
       if (!/^\d+$/.test(id ?? '')) {
@@ -659,9 +666,15 @@ export default {
       return json(
         {
           error: 'Unknown list',
-          available: [...Object.keys(ROUTES), 'gsl/levels', 'challenge-list-detail', 'impossible-level-rate'],
+          available: [
+            ...Object.keys(ROUTES),
+            'gsl/levels',
+            'api/gsl/levels',
+            'challenge-list-detail',
+            'impossible-level-rate',
+          ],
         },
-        { status: 404, headers: { 'cache-control': 'no-store' } },
+        { status: 404, headers: { 'cache-control': 'no-store', 'x-dlr-route': 'unknown-list' } },
       )
     }
 
